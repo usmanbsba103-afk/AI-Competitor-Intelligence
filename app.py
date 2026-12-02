@@ -26,14 +26,20 @@ def init_db():
         CREATE TABLE IF NOT EXISTS users (
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
-            full_name TEXT
+            full_name TEXT,
+            organization TEXT
         )
         """
     )
+    try:
+        c.execute("ALTER TABLE users ADD COLUMN organization TEXT")
+    except sqlite3.OperationalError:
+        pass
+
     demo_hash = hashlib.sha256("fyp2026".encode()).hexdigest()
     c.execute(
-        "INSERT OR IGNORE INTO users (username, password_hash, full_name) VALUES (?, ?, ?)",
-        ("admin", demo_hash, "Usman Naveed"),
+        "INSERT OR IGNORE INTO users (username, password_hash, full_name, organization) VALUES (?, ?, ?, ?)",
+        ("admin", demo_hash, "Usman Naveed", "FMS - IIUI"),
     )
     conn.commit()
     conn.close()
@@ -43,19 +49,19 @@ def hash_password(password: str) -> str:
     return hashlib.sha256(password.strip().encode()).hexdigest()
 
 
-def register_user(username: str, password: str, full_name: str = "") -> tuple[bool, str]:
+def register_user(username: str, password: str, full_name: str = "", organization: str = "") -> tuple[bool, str]:
     uname = username.strip().lower()
     if not uname or not password.strip():
-        return False, "Username and password cannot be empty."
+        return False, "Please enter both an Analyst Username and a Secure Password."
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("SELECT username FROM users WHERE username = ?", (uname,))
     if c.fetchone():
         conn.close()
-        return False, "This username is already registered. Please switch to Sign In."
+        return False, "This Analyst Username is already registered. Please use the Sign In tab."
     c.execute(
-        "INSERT INTO users (username, password_hash, full_name) VALUES (?, ?, ?)",
-        (uname, hash_password(password), full_name.strip() or uname.title()),
+        "INSERT INTO users (username, password_hash, full_name, organization) VALUES (?, ?, ?, ?)",
+        (uname, hash_password(password), full_name.strip() or uname.title(), organization.strip() or "FMS - IIUI"),
     )
     conn.commit()
     conn.close()
@@ -87,7 +93,7 @@ if "theme_mode" not in st.session_state:
     st.session_state.theme_mode = "Light"
 
 
-# --- 4. SAFE, HIGH-CONTRAST LIGHT/DARK THEME & 3D GLASS TOGGLE ---
+# --- 4. HIGH-CLARITY LIGHT/DARK THEME & 3D GLASS TOGGLE ---
 def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
@@ -205,7 +211,45 @@ def apply_safe_theme():
             transition: opacity 0.3s ease;
         }}
 
-        /* Executive Hero Header */
+        /* Executive Login & Dashboard Hero Header */
+        .login-hero {{
+            background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #4338CA 100%);
+            padding: 2.1rem 2rem;
+            border-radius: 18px;
+            border-bottom: 5px solid #38BDF8;
+            margin-top: 1.2rem;
+            margin-bottom: 1.4rem;
+            box-shadow: 0 14px 32px rgba(49, 46, 129, 0.25);
+            text-align: center;
+        }}
+        .login-pill {{
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid #38BDF8;
+            color: #E0F2FE !important;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-bottom: 0.65rem;
+        }}
+        .login-title {{
+            color: #FFFFFF !important;
+            font-size: 2.1rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+        }}
+        .login-sub {{
+            color: #CBD5E1 !important;
+            font-size: 0.96rem;
+            font-weight: 500;
+            margin: 0.5rem 0 0 0;
+        }}
+
         .hero-box {{
             background: {hero_bg};
             padding: 1.7rem 2rem;
@@ -313,15 +357,18 @@ def apply_safe_theme():
             font-weight: 600;
         }}
 
-        /* Primary Buttons */
-        .stButton > button, .stDownloadButton > button {{
+        /* Vibrant Executive Submit Buttons */
+        .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
             background: linear-gradient(135deg, {accent} 0%, {accent_2} 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 10px !important;
             font-weight: 700 !important;
+            font-size: 0.96rem !important;
+            padding: 0.58rem 1.2rem !important;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24) !important;
         }}
-        .stButton > button p, .stDownloadButton > button p {{
+        .stButton > button p, .stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
             color: #FFFFFF !important;
         }}
         </style>
@@ -334,27 +381,36 @@ def apply_safe_theme():
 knob_icon = apply_safe_theme()
 
 
-# --- 5. LOGIN & SIGN-UP PORTAL ---
+# --- 5. EXECUTIVE LOGIN & ACCOUNT REGISTRATION PORTAL ---
 def render_login():
-    col1, col2, col3 = st.columns([1, 1.45, 1])
+    col1, col2, col3 = st.columns([0.9, 1.5, 0.9])
     with col2:
         st.markdown(
             """
-            <div class="hero-box" style="text-align:center; margin-top:2rem;">
-                <div class="hero-tag">FMS • IIUI Enterprise Analytics</div>
-                <h1 class="hero-heading">AI-Powered Competitor Intelligence</h1>
-                <p class="hero-sub">Strategic Market Benchmarking, SWOT Engine & What-If Profit Simulator</p>
+            <div class="login-hero">
+                <div class="login-pill">STRATEX AI • FMS Enterprise Portal (IIUI)</div>
+                <h1 class="login-title">AI-Powered Competitor Intelligence & Market Analysis</h1>
+                <p class="login-sub">Executive Market Benchmarking, Automated SWOT Strategy & Econometric Profit Simulator</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        t_in, t_up = st.tabs(["Sign In (Existing Account)", "Create New Account"])
 
-        with t_in:
+        tab_signin, tab_register = st.tabs(["Existing Analyst Sign In", "Create New Analyst Account"])
+
+        with tab_signin:
             with st.form("login_form"):
-                u_in = st.text_input("Username", placeholder="Enter your username")
-                p_in = st.text_input("Password", type="password", placeholder="Enter your password")
-                if st.form_submit_button("Sign In to Dashboard", use_container_width=True):
+                st.markdown("#### Welcome Back")
+                u_in = st.text_input(
+                    "Analyst Username / ID",
+                    placeholder="e.g., admin or usman103",
+                )
+                p_in = st.text_input(
+                    "Account Password",
+                    type="password",
+                    placeholder="Enter your secure password",
+                )
+                if st.form_submit_button("Access Intelligence Workspace →", use_container_width=True):
                     ok, dname = verify_user(u_in, p_in)
                     if ok:
                         st.session_state.authenticated = True
@@ -362,16 +418,23 @@ def render_login():
                         st.session_state.display_name = dname
                         st.rerun()
                     else:
-                        st.error("Invalid username or password.")
-            st.caption("Default Demo Login — Username: `admin` | Password: `fyp2026`")
+                        st.error("Invalid Analyst Username or Password. Please verify your credentials or create an account.")
+            st.caption("Quick Demo Credentials — Analyst Username: `admin` | Password: `fyp2026`")
 
-        with t_up:
+        with tab_register:
             with st.form("register_form"):
-                f_name = st.text_input("Full Name", placeholder="e.g., Usman Naveed")
-                new_u = st.text_input("Choose Username", placeholder="e.g., usman103")
-                new_p = st.text_input("Create Password", type="password", placeholder="Choose a password")
-                if st.form_submit_button("Create Account & Login Directly", use_container_width=True):
-                    ok, msg = register_user(new_u, new_p, f_name)
+                st.markdown("#### Register New Analyst Profile")
+                r_col1, r_col2 = st.columns(2)
+                with r_col1:
+                    f_name = st.text_input("Full Name", placeholder="e.g., Usman Naveed")
+                with r_col2:
+                    org_name = st.text_input("Department / Organization", placeholder="e.g., BSBA - FMS, IIUI")
+
+                new_u = st.text_input("Choose Analyst Username", placeholder="e.g., usman_fms")
+                new_p = st.text_input("Create Secure Password", type="password", placeholder="Minimum 6 characters")
+
+                if st.form_submit_button("Register & Launch Workspace →", use_container_width=True):
+                    ok, msg = register_user(new_u, new_p, f_name, org_name)
                     if ok:
                         st.session_state.authenticated = True
                         st.session_state.current_user = new_u.strip().lower()
@@ -428,7 +491,7 @@ def style_chart(fig):
     is_dark = st.session_state.theme_mode == "Dark"
     bg = "#111827" if is_dark else "#FFFFFF"
     fg = "#FFFFFF" if is_dark else "#0F172A"
-    grid = "#1E293B" if is_dark else "#F1F5F9"
+    grid = "#1E293B" if is_dark else "#E2E8F0"
     fig.update_layout(
         plot_bgcolor=bg,
         paper_bgcolor=bg,
@@ -437,7 +500,7 @@ def style_chart(fig):
         xaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         yaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         legend=dict(font=dict(color=fg)),
-        margin=dict(t=55, b=25),
+        margin=dict(t=60, b=35, l=30, r=30),
     )
     return fig
 
@@ -593,7 +656,6 @@ def generate_swot(df: pd.DataFrame) -> dict:
 
 
 def estimate_empirical_elasticity(df: pd.DataFrame, p_col: str, v_col: str) -> float:
-    """Calculates real log-log price elasticity from dataset if valid, else returns realistic -1.25."""
     if p_col and v_col and p_col != v_col and len(df) >= 3:
         clean = df[[p_col, v_col]].dropna()
         clean = clean[(clean[p_col] > 0) & (clean[v_col] > 0)]
@@ -608,7 +670,7 @@ def estimate_empirical_elasticity(df: pd.DataFrame, p_col: str, v_col: str) -> f
 with st.sidebar:
     st.markdown(f"### 👤 {st.session_state.display_name}")
     st.caption(f"Analyst ID: `@{st.session_state.current_user}`")
-    if st.button("Logout", use_container_width=True):
+    if st.button("Sign Out", use_container_width=True):
         st.session_state.authenticated = False
         st.session_state.current_user = ""
         st.session_state.display_name = ""
@@ -681,7 +743,7 @@ st.markdown(
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
         <h1 class="hero-heading">AI-Powered Competitor Intelligence & Market Analysis</h1>
-        <p class="hero-sub">Executive Visual Intelligence, BCG Matrix, Data-Driven SWOT & Econometric What-If Simulator</p>
+        <p class="hero-sub">Crystal-Clear Visual Benchmarking, Competitor Duel, Data-Driven SWOT & Econometric Profit Simulator</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -709,9 +771,9 @@ st.divider()
 # --- 11. MAIN TABS ---
 tab1, tab2, tab3 = st.tabs(
     [
-        "📊 Executive Visual Analytics & BCG Matrix",
+        "📊 Executive Visual Analytics & Duel",
         "🧠 Comprehensive SWOT Intelligence",
-        "🎛️ Advanced What-If Econometric Simulator",
+        "🎛️ Advanced What-If Profit Simulator",
     ]
 )
 
@@ -737,8 +799,8 @@ with tab1:
 
     c_h, c_s = st.columns([2.2, 1])
     with c_h:
-        st.subheader(f"4-Dimension Executive Visuals ({profile_name})")
-        st.caption("Upgraded decision-grade charts: Price Variance, Normalized Multi-KPI Comparison, Market Treemap & BCG Quadrant Matrix.")
+        st.subheader(f"4-Angle Visual Intelligence ({profile_name})")
+        st.caption("Clean, zero-overlap charts with exact labels so every insight is effortless to read at a glance.")
     with c_s:
         selected_cat = (
             st.selectbox(
@@ -759,125 +821,137 @@ with tab1:
 
         summary_df = df.groupby(selected_cat, as_index=False).agg(agg_spec).head(12)
 
-        # ROW 1: Graph 1 (Diverging Price Variance vs Market Average) + Graph 2 (Grouped Normalized Multi-Metric Benchmark)
+        # ROW 1: Graph 1 (Clean Vertical Price Columns + Market Avg) + Graph 2 (Horizontal Customer Rating Progress Bars)
         g1, g2 = st.columns(2)
         with g1:
             if price_col:
-                p_df = summary_df.sort_values(price_col, ascending=True).copy()
+                p_df = summary_df.sort_values(price_col, ascending=False).copy()
                 avg_p = p_df[price_col].mean()
-                p_df["Variance_vs_Avg"] = p_df[price_col] - avg_p
-                p_df["Tier"] = p_df["Variance_vs_Avg"].apply(
-                    lambda x: "Premium (Above Avg)" if x >= 0 else "Value / Budget (Below Avg)"
-                )
+                max_p = p_df[price_col].max()
                 fig1 = px.bar(
                     p_df,
-                    x="Variance_vs_Avg",
-                    y=selected_cat,
-                    orientation="h",
-                    color="Tier",
-                    text=p_df["Variance_vs_Avg"].apply(lambda v: f"{v:+,.0f}"),
-                    title=f"1. Price Positioning Gap vs. Market Average (PKR {avg_p:,.0f})",
-                    color_discrete_map={"Premium (Above Avg)": "#4F46E5", "Value / Budget (Below Avg)": "#10B981"},
+                    x=selected_cat,
+                    y=price_col,
+                    color=selected_cat,
+                    text=price_col,
+                    title=f"1. Competitor Pricing Comparison ({price_col})",
+                    color_discrete_sequence=palette,
                 )
-                fig1.update_traces(textposition="outside")
-                fig1.add_vline(x=0, line_width=2, line_color="#EF4444")
+                fig1.update_traces(
+                    texttemplate="PKR %{text:,.0f}",
+                    textposition="outside",
+                    cliponaxis=False,
+                )
+                fig1.add_hline(
+                    y=avg_p,
+                    line_dash="dash",
+                    line_color="#EF4444",
+                    annotation_text=f"Market Avg: PKR {avg_p:,.0f}",
+                    annotation_position="top right",
+                )
+                fig1.update_yaxes(range=[0, max_p * 1.18])
+                fig1.update_layout(showlegend=False)
                 st.plotly_chart(style_chart(fig1), use_container_width=True)
                 st.markdown(
-                    f"<div class='chart-note'><b>Pricing Gap Takeaway:</b> Bars to the right sit above the <b>PKR {avg_p:,.0f}</b> market average; green bars to the left offer competitive price savings.</div>",
+                    f"<div class='chart-note'><b>Pricing Takeaway:</b> <b>{p_df.iloc[0][selected_cat]}</b> has the highest price (PKR {p_df.iloc[0][price_col]:,.0f}), while <b>{p_df.iloc[-1][selected_cat]}</b> is the most affordable (PKR {p_df.iloc[-1][price_col]:,.0f}).</div>",
                     unsafe_allow_html=True,
                 )
 
         with g2:
-            metric_cols = list(dict.fromkeys([c for c in [price_col, rating_col, share_col, volume_col] if c and c in summary_df.columns]))
-            if len(metric_cols) >= 2:
-                norm_df = summary_df[[selected_cat] + metric_cols].copy()
-                for mc in metric_cols:
-                    mx = norm_df[mc].max()
-                    norm_df[mc] = (norm_df[mc] / mx * 100).round(1) if mx else 0
-                melted = norm_df.melt(id_vars=selected_cat, var_name="KPI", value_name="Score_100")
+            if rating_col:
+                r_df = summary_df.sort_values(rating_col, ascending=True).copy()
+                max_r = r_df[rating_col].max()
                 fig2 = px.bar(
-                    melted,
-                    x=selected_cat,
-                    y="Score_100",
-                    color="KPI",
-                    barmode="group",
-                    title="2. Multi-KPI Normalized Performance Index (0–100 Scale)",
+                    r_df,
+                    x=rating_col,
+                    y=selected_cat,
+                    orientation="h",
+                    color=selected_cat,
+                    text=rating_col,
+                    title=f"2. Customer Satisfaction & Quality Ranking ({rating_col})",
                     color_discrete_sequence=palette,
                 )
+                fig2.update_traces(
+                    texttemplate="★ %{text:,.2f}",
+                    textposition="outside",
+                    cliponaxis=False,
+                )
+                fig2.update_xaxes(range=[0, max_r * 1.18])
+                fig2.update_layout(showlegend=False)
                 st.plotly_chart(style_chart(fig2), use_container_width=True)
+                top_r = r_df.iloc[-1]
                 st.markdown(
-                    "<div class='chart-note'><b>Multi-KPI Takeaway:</b> Compares every competitor across all metrics on a standardized 0–100 scale—reveals exact strengths without radar overlap.</div>",
+                    f"<div class='chart-note'><b>Quality Takeaway:</b> <b>{top_r[selected_cat]}</b> leads in customer satisfaction with a score of <b>{top_r[rating_col]:,.2f}</b>.</div>",
                     unsafe_allow_html=True,
                 )
 
-        # ROW 2: Graph 3 (Market Share & Volume Treemap) + Graph 4 (BCG Strategic Quadrant Matrix)
+        # ROW 2: Graph 3 (Clean Donut Market Share Ring) + Graph 4 (Sales Volume Area & Peak Trend Chart)
         g3, g4 = st.columns(2)
         with g3:
             if share_col:
-                t_df = summary_df[summary_df[share_col] > 0].copy()
-                tot_s = t_df[share_col].sum()
-                t_df["Share_Pct"] = (t_df[share_col] / tot_s * 100).round(1) if tot_s else 0
-                fig3 = px.treemap(
-                    t_df,
-                    path=[selected_cat],
+                s_df = summary_df.sort_values(share_col, ascending=False).copy()
+                tot_s = s_df[share_col].sum()
+                fig3 = px.pie(
+                    s_df,
+                    names=selected_cat,
                     values=share_col,
-                    color="Share_Pct",
-                    color_continuous_scale="Blues",
-                    custom_data=["Share_Pct"],
-                    title=f"3. Market Share Hierarchy Treemap ({share_col})",
+                    hole=0.55,
+                    title=f"3. Market Share Breakdown (% of {share_col})",
+                    color_discrete_sequence=palette,
                 )
                 fig3.update_traces(
-                    texttemplate="<b>%{label}</b><br>Share: %{customdata[0]:.1f}%<br>Value: %{value:,.0f}",
-                    textfont=dict(size=14),
+                    textposition="inside",
+                    textinfo="percent+label",
+                    pull=[0.06 if i == 0 else 0 for i in range(len(s_df))],
+                    hovertemplate="<b>%{label}</b><br>Value: %{value:,.0f}<br>Market Share: %{percent}<extra></extra>",
+                )
+                fig3.add_annotation(
+                    text=f"<b>Total</b><br>{tot_s:,.0f}",
+                    x=0.5,
+                    y=0.5,
+                    font_size=14,
+                    showarrow=False,
                 )
                 st.plotly_chart(style_chart(fig3), use_container_width=True)
-                top_row = t_df.sort_values(share_col, ascending=False).iloc[0]
+                pct_s = (s_df.iloc[0][share_col] / tot_s * 100) if tot_s else 0
                 st.markdown(
-                    f"<div class='chart-note'><b>Market Dominance Takeaway:</b> Larger blocks signify higher sector control—<b>{top_row[selected_cat]}</b> commands <b>{top_row['Share_Pct']:.1f}%</b> of total volume.</div>",
+                    f"<div class='chart-note'><b>Market Share Takeaway:</b> <b>{s_df.iloc[0][selected_cat]}</b> captures the largest slice of the market at <b>{pct_s:.1f}%</b>.</div>",
                     unsafe_allow_html=True,
                 )
 
         with g4:
-            if price_col and volume_col and price_col != volume_col:
-                bcg_df = summary_df.copy()
-                med_x = bcg_df[price_col].median()
-                med_y = bcg_df[volume_col].median()
-
-                def classify_bcg(r):
-                    if r[volume_col] >= med_y and r[price_col] >= med_x:
-                        return "Stars (High Price & High Volume)"
-                    elif r[volume_col] >= med_y and r[price_col] < med_x:
-                        return "Cash Cows (Competitive Price & High Volume)"
-                    elif r[volume_col] < med_y and r[price_col] >= med_x:
-                        return "Question Marks (High Price & Low Volume)"
-                    return "Dogs (Low Price & Low Volume)"
-
-                bcg_df["Strategic_Quadrant"] = bcg_df.apply(classify_bcg, axis=1)
-                fig4 = px.scatter(
-                    bcg_df,
-                    x=price_col,
-                    y=volume_col,
-                    size=share_col if share_col and (bcg_df[share_col] > 0).all() else None,
-                    color="Strategic_Quadrant",
-                    text=selected_cat,
-                    size_max=42,
-                    title="4. BCG Strategic Quadrant Matrix (Pricing vs. Demand)",
-                    color_discrete_map={
-                        "Stars (High Price & High Volume)": "#4F46E5",
-                        "Cash Cows (Competitive Price & High Volume)": "#10B981",
-                        "Question Marks (High Price & Low Volume)": "#F59E0B",
-                        "Dogs (Low Price & Low Volume)": "#EF4444",
-                    },
+            target_vol = volume_col if volume_col else (price_col or num_cols[0])
+            v_df = summary_df.sort_values(target_vol, ascending=False).copy()
+            max_v = v_df[target_vol].max()
+            fig4 = go.Figure()
+            fig4.add_trace(
+                go.Scatter(
+                    x=v_df[selected_cat],
+                    y=v_df[target_vol],
+                    mode="lines+markers+text",
+                    text=v_df[target_vol].apply(lambda x: f"{x:,.0f}"),
+                    textposition="top center",
+                    fill="tozeroy",
+                    fillcolor="rgba(79, 70, 229, 0.14)",
+                    line=dict(color="#4F46E5", width=3.5),
+                    marker=dict(size=12, color="#0EA5E9", line=dict(width=2, color="#FFFFFF")),
+                    name=target_vol,
                 )
-                fig4.update_traces(textposition="top center")
-                fig4.add_vline(x=med_x, line_dash="dash", line_color="#94A3B8")
-                fig4.add_hline(y=med_y, line_dash="dash", line_color="#94A3B8")
-                st.plotly_chart(style_chart(fig4), use_container_width=True)
-                st.markdown(
-                    "<div class='chart-note'><b>BCG Matrix Takeaway:</b> Automatically classifies competitors into <b>Stars, Cash Cows, Question Marks, and Dogs</b> based on median pricing and sales volume.</div>",
-                    unsafe_allow_html=True,
-                )
+            )
+            fig4.update_yaxes(range=[0, max_v * 1.22])
+            fig4.update_layout(
+                title=f"4. Demand & Sales Volume Curve ({target_vol})",
+                xaxis_title=selected_cat,
+                yaxis_title=target_vol,
+                showlegend=False,
+            )
+            st.plotly_chart(style_chart(fig4), use_container_width=True)
+            st.markdown(
+                f"<div class='chart-note'><b>Demand Takeaway:</b> <b>{v_df.iloc[0][selected_cat]}</b> leads overall demand with <b>{v_df.iloc[0][target_vol]:,.0f}</b> units/volume.</div>",
+                unsafe_allow_html=True,
+            )
 
+        # HEAD-TO-HEAD COMPETITOR DUEL
         st.divider()
         st.subheader("⚔️ Head-to-Head Competitor Comparison")
         entities = summary_df[selected_cat].astype(str).tolist()
@@ -999,12 +1073,10 @@ with tab3:
     with s4:
         fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=500000, step=50000)
 
-    # Econometric Log-Linear Demand Formula: Q_new = Q_base * (P_new / P_base)^elasticity * Marketing_Lift
     new_p = base_p * (1.0 + p_chg / 100.0)
     price_ratio = new_p / base_p if base_p > 0 else 1.0
     price_demand_factor = price_ratio ** elasticity
 
-    # Diminishing Returns Marketing Lift (Square-root saturation curve)
     base_mkt_lift = 1.0 + 0.08 * np.sqrt(5.0)
     new_mkt_lift = 1.0 + 0.08 * np.sqrt(float(promo_spend_pct))
     mkt_multiplier = new_mkt_lift / base_mkt_lift
@@ -1021,7 +1093,6 @@ with tab3:
     old_net_profit = ((base_p - unit_var_cost) * base_v) - old_mkt_cost - fixed_cost
     new_net_profit = ((new_p - unit_var_cost) * new_v) - new_mkt_cost - fixed_cost
 
-    # Breakeven Units Calculation
     contribution_margin = new_p - unit_var_cost - (new_p * (promo_spend_pct / 100.0))
     breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
 
@@ -1035,7 +1106,6 @@ with tab3:
     m3.metric("Projected Revenue", f"PKR {new_rev:,.0f}", f"{rev_d:+.1f}%")
     m4.metric("True Net Profit (After Overhead)", f"PKR {new_net_profit:,.0f}", f"{prof_d:+.1f}%")
 
-    # Profit Optimization Curve (-35% to +35% Price Sweep)
     sweep_pcts = np.arange(-35, 36, 2)
     sweep_prices = base_p * (1.0 + sweep_pcts / 100.0)
     sweep_vols = base_v * ((sweep_prices / base_p) ** elasticity) * mkt_multiplier
@@ -1049,18 +1119,11 @@ with tab3:
 
     c_chart1, c_chart2 = st.columns(2)
     with c_chart1:
-        curve_df = pd.DataFrame(
-            {
-                "Price (PKR)": sweep_prices,
-                "Projected Net Profit (PKR)": sweep_profits,
-                "Projected Revenue (PKR)": sweep_revs,
-            }
-        )
         fig_opt = go.Figure()
         fig_opt.add_trace(
             go.Scatter(
-                x=curve_df["Price (PKR)"],
-                y=curve_df["Projected Net Profit (PKR)"],
+                x=sweep_prices,
+                y=sweep_profits,
                 mode="lines",
                 name="Net Profit Curve",
                 line=dict(color="#4F46E5", width=3),
