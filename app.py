@@ -1013,11 +1013,11 @@ with tab2:
         for a in swot["actions"]:
             st.markdown(a)
 
-# --- TAB 3: MULTI-VARIABLE ECONOMETRIC & GAME-THEORY WHAT-IF SIMULATOR ---
+# --- TAB 3: ECONOMETRIC & GAME-THEORY WHAT-IF SIMULATOR (2 DYNAMIC CHARTS) ---
 with tab3:
     st.subheader("🎛️ Advanced Econometric & Game-Theory What-If Simulator")
     st.caption(
-        "All charts below dynamically recalculate in real time as you adjust pricing, unit costs, marketing spend, competitor reaction, and quality upgrades."
+        "Adjust any lever below—both executive graphs and the live P&L statement update instantaneously."
     )
 
     cat_sim = find_column(df, ["competitor", "brand", "product", "category", "name"], numeric_only=False)
@@ -1070,7 +1070,7 @@ with tab3:
         else:
             elasticity = empirical_e
 
-    # ROW 1 SLIDERS (Core Financial Levers)
+    # ROW 1 SLIDERS
     s1, s2, s3 = st.columns(3)
     with s1:
         p_chg = st.slider("Your Price Adjustment (%)", -35, 35, 0, 1)
@@ -1079,7 +1079,7 @@ with tab3:
     with s3:
         promo_spend_pct = st.slider("Marketing & Promo Spend (% of Revenue)", 0, 25, 5, 1)
 
-    # ROW 2 SLIDERS (Game-Theory Competitor Reaction, Quality Upgrade & Fixed Overhead)
+    # ROW 2 SLIDERS
     s4, s5, s6 = st.columns(3)
     with s4:
         rival_reaction_pct = st.slider(
@@ -1097,18 +1097,16 @@ with tab3:
             25,
             0,
             1,
-            help="Higher quality reduces price sensitivity and lifts organic demand (adds +0.4% unit cost per 1% upgrade).",
+            help="Higher quality reduces price sensitivity and lifts organic demand.",
         )
     with s6:
         fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=450000, step=50000)
 
     # --- ECONOMETRIC & CROSS-ELASTICITY ENGINE ---
-    new_p = base_p * (1.0 + p_chg / 100.0)
+    new_p = float(base_p * (1.0 + p_chg / 100.0))
     rival_factor = 1.0 + (rival_reaction_pct / 100.0)
-    # Effective relative price ratio accounts for rival reaction (cross-elasticity = 0.55)
     effective_price_ratio = (new_p / base_p) / (rival_factor ** 0.55) if base_p > 0 else 1.0
 
-    # Quality upgrade softens negative price elasticity and adds organic demand
     effective_elasticity = min(-0.2, elasticity * (1.0 - quality_boost_pct * 0.012))
     price_demand_factor = effective_price_ratio ** effective_elasticity
 
@@ -1117,32 +1115,33 @@ with tab3:
     mkt_multiplier = new_mkt_lift / base_mkt_lift
     quality_demand_lift = 1.0 + (quality_boost_pct * 0.008)
 
-    new_v = base_v * price_demand_factor * mkt_multiplier * quality_demand_lift
+    new_v = float(base_v * price_demand_factor * mkt_multiplier * quality_demand_lift)
 
-    # Costs & Profit
-    base_unit_cost = base_p * (var_cost_pct / 100.0)
-    new_unit_cost = base_unit_cost * (1.0 + quality_boost_pct * 0.004)
+    base_unit_cost = float(base_p * (var_cost_pct / 100.0))
+    new_unit_cost = float(base_unit_cost * (1.0 + quality_boost_pct * 0.004))
 
-    old_mkt_cost = (base_p * base_v) * 0.05
-    new_mkt_cost = (new_p * new_v) * (promo_spend_pct / 100.0)
+    old_mkt_cost = float((base_p * base_v) * 0.05)
+    new_mkt_cost = float((new_p * new_v) * (promo_spend_pct / 100.0))
 
-    old_rev = base_p * base_v
-    new_rev = new_p * new_v
+    old_rev = float(base_p * base_v)
+    new_rev = float(new_p * new_v)
 
-    old_net_profit = ((base_p - base_unit_cost) * base_v) - old_mkt_cost - fixed_cost
-    new_net_profit = ((new_p - new_unit_cost) * new_v) - new_mkt_cost - fixed_cost
+    old_total_cost = float((base_unit_cost * base_v) + old_mkt_cost + fixed_cost)
+    new_total_cost = float((new_unit_cost * new_v) + new_mkt_cost + fixed_cost)
 
-    old_margin_pct = (old_net_profit / old_rev * 100) if old_rev > 0 else 0
-    new_margin_pct = (new_net_profit / new_rev * 100) if new_rev > 0 else 0
+    old_net_profit = float(old_rev - old_total_cost)
+    new_net_profit = float(new_rev - new_total_cost)
 
-    # Dynamic Market Share Projection
+    old_margin_pct = (old_net_profit / old_rev * 100) if old_rev > 0 else 0.0
+    new_margin_pct = (new_net_profit / new_rev * 100) if new_rev > 0 else 0.0
+
     other_mkt_vol = max(1000.0, total_mkt_vol - base_v)
-    new_share_pct = (new_v / (new_v + other_mkt_vol)) * 100.0
+    new_share_pct = float((new_v / (new_v + other_mkt_vol)) * 100.0)
     share_delta = new_share_pct - base_share
 
-    rev_d = ((new_rev - old_rev) / old_rev * 100) if old_rev else 0
-    prof_d = ((new_net_profit - old_net_profit) / abs(old_net_profit) * 100) if old_net_profit else 0
-    vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0
+    rev_d = ((new_rev - old_rev) / old_rev * 100) if old_rev else 0.0
+    prof_d = ((new_net_profit - old_net_profit) / abs(old_net_profit) * 100) if old_net_profit else 0.0
+    vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0.0
 
     # 6 LIVE EXECUTIVE METRICS
     m1, m2, m3, m4, m5, m6 = st.columns(6)
@@ -1153,7 +1152,7 @@ with tab3:
     m5.metric("Net Profit Margin", f"{new_margin_pct:.1f}%", f"{new_margin_pct - old_margin_pct:+.1f} pts")
     m6.metric("Est. Market Share", f"{new_share_pct:.1f}%", f"{share_delta:+.1f}%")
 
-    # --- LIVE DYNAMIC CHARTS ROW 1: Multi-Curve Optimization + Waterfall Profit Bridge ---
+    # --- 2 SUPER-ATTRACTIVE, LIVE SYNCHRONIZED GRAPHS ---
     sweep_pcts = np.arange(-35, 36, 2)
     sweep_prices = base_p * (1.0 + sweep_pcts / 100.0)
     sweep_eff_ratios = (sweep_prices / base_p) / (rival_factor ** 0.55)
@@ -1167,8 +1166,9 @@ with tab3:
     opt_profit = float(sweep_profits[opt_idx])
     opt_pct = int(sweep_pcts[opt_idx])
 
-    ch1, ch2 = st.columns(2)
-    with ch1:
+    g_left, g_right = st.columns(2)
+
+    with g_left:
         fig_opt = go.Figure()
         fig_opt.add_trace(
             go.Scatter(
@@ -1184,7 +1184,7 @@ with tab3:
                 x=sweep_prices,
                 y=sweep_costs,
                 mode="lines",
-                name="Total Operating Cost",
+                name="Total Cost",
                 line=dict(color="#F59E0B", width=2.5, dash="dash"),
             )
         )
@@ -1194,7 +1194,9 @@ with tab3:
                 y=sweep_profits,
                 mode="lines",
                 name="True Net Profit",
-                line=dict(color="#4F46E5", width=3.5),
+                fill="tozeroy",
+                fillcolor="rgba(79, 70, 229, 0.14)",
+                line=dict(color="#4F46E5", width=4),
             )
         )
         fig_opt.add_trace(
@@ -1202,10 +1204,10 @@ with tab3:
                 x=[new_p],
                 y=[new_net_profit],
                 mode="markers+text",
-                name="Active Simulation",
-                text=[f"Now: PKR {new_p:,.0f}"],
+                name="Current Slider",
+                text=[f"You: PKR {new_p:,.0f}"],
                 textposition="top center",
-                marker=dict(color="#EC4899", size=13),
+                marker=dict(color="#EC4899", size=14, line=dict(width=2, color="#FFFFFF")),
             )
         )
         fig_opt.add_trace(
@@ -1213,144 +1215,123 @@ with tab3:
                 x=[opt_price],
                 y=[opt_profit],
                 mode="markers+text",
-                name="Max Profit Optimum",
-                text=[f"★ Optimal: PKR {opt_price:,.0f}"],
+                name="Optimal Peak",
+                text=[f"★ Peak: PKR {opt_price:,.0f}"],
                 textposition="bottom center",
-                marker=dict(color="#10B981", size=15, symbol="star"),
+                marker=dict(color="#10B981", size=16, symbol="star", line=dict(width=1.5, color="#FFFFFF")),
             )
         )
+        fig_opt.add_hline(y=0, line_dash="solid", line_color="#EF4444", line_width=1.5)
         fig_opt.update_layout(
-            title=f"1. Live Revenue, Cost & Profit Optimization Curve (Eff. E = {effective_elasticity:.2f})",
-            xaxis_title="Simulated Selling Price (PKR)",
-            yaxis_title="Monthly Amount (PKR)",
+            title=f"1. Live Profit Optimization & Breakeven Curve (Eff. E = {effective_elasticity:.2f})",
+            xaxis_title="Simulated Unit Price (PKR)",
+            yaxis_title="Monthly Financial Value (PKR)",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         )
         st.plotly_chart(style_chart(fig_opt), use_container_width=True)
 
-    with ch2:
-        # Dynamic Profit Bridge Waterfall Chart (Baseline Profit -> New Profit)
-        price_effect = (new_p - base_p) * base_v
-        volume_effect = (new_v - base_v) * (new_p - new_unit_cost)
-        cost_quality_effect = -((new_unit_cost - base_unit_cost) * base_v)
-        mkt_effect = -(new_mkt_cost - old_mkt_cost)
-
-        fig_wf = go.Figure(
-            go.Waterfall(
-                name="Profit Bridge",
-                orientation="v",
-                measure=["absolute", "relative", "relative", "relative", "relative", "total"],
-                x=[
-                    "Baseline Profit",
-                    "Price Change",
-                    "Demand / Rival Shift",
-                    "Quality Cost",
-                    "Marketing Spend",
-                    "Simulated Profit",
-                ],
-                textposition="outside",
-                text=[
-                    f"{old_net_profit:,.0f}",
-                    f"{price_effect:+,.0f}",
-                    f"{volume_effect:+,.0f}",
-                    f"{cost_quality_effect:+,.0f}",
-                    f"{mkt_effect:+,.0f}",
-                    f"{new_net_profit:,.0f}",
-                ],
-                y=[old_net_profit, price_effect, volume_effect, cost_quality_effect, mkt_effect, new_net_profit],
-                connector={"line": {"color": "#94A3B8"}},
-                increasing={"marker": {"color": "#10B981"}},
-                decreasing={"marker": {"color": "#EF4444"}},
-                totals={"marker": {"color": "#4F46E5"}},
-            )
-        )
-        fig_wf.update_layout(
-            title="2. Live Profit Waterfall Bridge (What Drove Your Profit Change)",
-            yaxis_title="Net Profit Impact (PKR)",
-            showlegend=False,
-        )
-        st.plotly_chart(style_chart(fig_wf), use_container_width=True)
-
-    # --- LIVE DYNAMIC CHART ROW 2: Competitor Market Share & Price Shift + Statement ---
-    ch3, ch4 = st.columns([1.15, 0.85])
-    with ch3:
-        if cat_sim and p_sim and v_sim and p_sim != v_sim:
-            comp_sim_df = df.groupby(cat_sim, as_index=False).agg({p_sim: "mean", v_sim: "sum"}).head(8)
-            comp_sim_df["Scenario"] = "Market Rival"
-            mask_target = comp_sim_df[cat_sim].astype(str) == target_b
-            if mask_target.any():
-                comp_sim_df.loc[mask_target, p_sim] = new_p
-                comp_sim_df.loc[mask_target, v_sim] = new_v
-                comp_sim_df.loc[mask_target, "Scenario"] = f"{target_b} (Simulated)"
-            comp_sim_df[p_sim] = comp_sim_df.apply(
-                lambda r: r[p_sim] * rival_factor if r["Scenario"] == "Market Rival" else r[p_sim],
-                axis=1,
-            )
-            tot_sim_v = comp_sim_df[v_sim].sum()
-            comp_sim_df["Projected_Share_%"] = (comp_sim_df[v_sim] / tot_sim_v * 100).round(1) if tot_sim_v > 0 else 0
-
-            fig_mkt = px.bar(
-                comp_sim_df.sort_values("Projected_Share_%", ascending=False),
-                x=cat_sim,
-                y="Projected_Share_%",
-                color="Scenario",
-                text="Projected_Share_%",
-                title="3. Live Competitor Market Share Shift After Your Strategy",
-                color_discrete_map={"Market Rival": "#94A3B8", f"{target_b} (Simulated)": "#4F46E5"},
-            )
-            fig_mkt.update_traces(texttemplate="%{text:.1f}%", textposition="outside", cliponaxis=False)
-            fig_mkt.update_yaxes(range=[0, comp_sim_df["Projected_Share_%"].max() * 1.22])
-            st.plotly_chart(style_chart(fig_mkt), use_container_width=True)
-        else:
-            st.info("Upload a dataset with Brand/Competitor, Price, and Sales Volume columns to view live market share shifts.")
-
-    with ch4:
-        contribution_margin = new_p - new_unit_cost - (new_p * (promo_spend_pct / 100.0))
-        breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
-
-        comp_tbl = pd.DataFrame(
+    with g_right:
+        comp_bars = pd.DataFrame(
             {
-                "Financial Metric": [
-                    "Selling Price (PKR)",
-                    "Sales Volume (Units)",
-                    "Gross Revenue (PKR)",
-                    "Variable + Quality Cost (PKR)",
-                    "Marketing Spend (PKR)",
-                    "Fixed Overhead (PKR)",
-                    "True Net Profit (PKR)",
-                    "Breakeven Volume (Units)",
+                "Category": [
+                    "Gross Revenue",
+                    "Gross Revenue",
+                    "Total Operating Cost",
+                    "Total Operating Cost",
+                    "True Net Profit",
+                    "True Net Profit",
                 ],
-                "Baseline": [
-                    f"{base_p:,.0f}",
-                    f"{base_v:,.0f}",
-                    f"{old_rev:,.0f}",
-                    f"{(base_unit_cost * base_v):,.0f}",
-                    f"{old_mkt_cost:,.0f}",
-                    f"{fixed_cost:,.0f}",
-                    f"{old_net_profit:,.0f}",
-                    f"{(fixed_cost / max(1, (base_p - base_unit_cost - base_p*0.05))):,.0f}",
+                "Scenario": [
+                    "Current Baseline",
+                    "Simulated Strategy",
+                    "Current Baseline",
+                    "Simulated Strategy",
+                    "Current Baseline",
+                    "Simulated Strategy",
                 ],
-                "Simulated": [
-                    f"{new_p:,.0f} ({p_chg:+}%)",
-                    f"{new_v:,.0f} ({vol_d:+.1f}%)",
-                    f"{new_rev:,.0f} ({rev_d:+.1f}%)",
-                    f"{(new_unit_cost * new_v):,.0f}",
-                    f"{new_mkt_cost:,.0f}",
-                    f"{fixed_cost:,.0f}",
-                    f"{new_net_profit:,.0f} ({prof_d:+.1f}%)",
-                    f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable",
+                "Amount_PKR": [
+                    old_rev,
+                    new_rev,
+                    old_total_cost,
+                    new_total_cost,
+                    old_net_profit,
+                    new_net_profit,
                 ],
             }
         )
-        st.markdown("#### 📊 Live P&L Statement")
-        st.dataframe(comp_tbl, use_container_width=True, hide_index=True)
+        max_bar = max(comp_bars["Amount_PKR"].max(), 1.0)
+        fig_comp = px.bar(
+            comp_bars,
+            x="Category",
+            y="Amount_PKR",
+            color="Scenario",
+            barmode="group",
+            text="Amount_PKR",
+            title=f"2. Baseline vs. Simulated Financial Impact ({target_b})",
+            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#4F46E5"},
+        )
+        fig_comp.update_traces(
+            texttemplate="PKR %{text:,.0f}",
+            textposition="outside",
+            cliponaxis=False,
+        )
+        fig_comp.update_yaxes(range=[min(0, comp_bars["Amount_PKR"].min() * 1.15), max_bar * 1.22])
+        fig_comp.update_layout(
+            xaxis_title="",
+            yaxis_title="Amount (PKR)",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        )
+        st.plotly_chart(style_chart(fig_comp), use_container_width=True)
 
-        if new_net_profit >= old_net_profit:
-            st.success(
-                f"**Optimal Strategy Insight:** Under current settings, profit peaks at **PKR {opt_price:,.0f}** ({opt_pct:+}% vs base), generating **PKR {opt_profit:,.0f}** monthly net profit."
-            )
-        else:
-            st.warning(
-                f"**Profit Alert:** Current settings reduce profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Move price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) to maximize profit."
-            )
+    # LIVE P&L TABLE & AI RECOMMENDATION
+    contribution_margin = new_p - new_unit_cost - (new_p * (promo_spend_pct / 100.0))
+    breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
+
+    comp_tbl = pd.DataFrame(
+        {
+            "Financial Metric": [
+                "Unit Selling Price (PKR)",
+                "Monthly Sales Volume (Units)",
+                "Gross Revenue (PKR)",
+                "Variable + Quality Cost (PKR)",
+                "Marketing & Promo Spend (PKR)",
+                "Monthly Fixed Overhead (PKR)",
+                "True Net Profit (PKR)",
+                "Breakeven Sales Volume (Units)",
+            ],
+            "Current Baseline": [
+                f"{base_p:,.0f}",
+                f"{base_v:,.0f}",
+                f"{old_rev:,.0f}",
+                f"{(base_unit_cost * base_v):,.0f}",
+                f"{old_mkt_cost:,.0f}",
+                f"{fixed_cost:,.0f}",
+                f"{old_net_profit:,.0f}",
+                f"{(fixed_cost / max(1.0, (base_p - base_unit_cost - base_p * 0.05))):,.0f}",
+            ],
+            "Simulated Strategy": [
+                f"{new_p:,.0f} ({p_chg:+}%)",
+                f"{new_v:,.0f} ({vol_d:+.1f}%)",
+                f"{new_rev:,.0f} ({rev_d:+.1f}%)",
+                f"{(new_unit_cost * new_v):,.0f}",
+                f"{new_mkt_cost:,.0f}",
+                f"{fixed_cost:,.0f}",
+                f"{new_net_profit:,.0f} ({prof_d:+.1f}%)",
+                f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable Margin",
+            ],
+        }
+    )
+    st.markdown("#### 📊 Live Baseline vs. Simulated P&L Breakdown")
+    st.dataframe(comp_tbl, use_container_width=True, hide_index=True)
+
+    if new_net_profit >= old_net_profit:
+        st.success(
+            f"**AI Pricing Recommendation:** Under your current cost and competitor settings, maximum monthly profit (**PKR {opt_profit:,.0f}**) is achieved at **PKR {opt_price:,.0f}** ({opt_pct:+}% vs baseline)."
+        )
+    else:
+        st.warning(
+            f"**Margin Alert:** Current settings reduce net profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Adjusting price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) maximizes profitability."
+        )
 
     rep = (
         f"ADVANCED ECONOMETRIC & GAME-THEORY SIMULATION REPORT\n"
