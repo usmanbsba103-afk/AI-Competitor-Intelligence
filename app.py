@@ -1,5 +1,6 @@
 import sqlite3
 import hashlib
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -575,7 +576,7 @@ def generate_swot(df: pd.DataFrame) -> dict:
                 f"**Margin Pressure at Top Tier:** Offerings above **PKR {hi_avg['mean']:,.0f}** risk churn without superior perceived quality.",
             ],
             "actions": [
-                f"**1. Price Calibration (0–30 Days):** Position core SKU near **PKR {avg_all:,.0f}** and test elasticity in the **What-If Profit Simulator** tab.",
+                f"**1. Price Calibration (0–30 Days):** Position core SKU near **PKR {avg_all:,.0f}** and validate optimal price in the **What-If Profit Simulator** tab.",
                 f"**2. Defend Leader Share ({top_p[cat_col]}):** Lock in top-tier buyers with retention bundles.",
                 f"**3. Reposition {bot_p[cat_col]} (30–60 Days):** Audit promotional gaps or reallocate budget to top-3 performers.",
             ],
@@ -589,6 +590,18 @@ def generate_swot(df: pd.DataFrame) -> dict:
         "threats": ["Limited quantitative tracking."],
         "actions": ["1. Upload a CSV/Excel file with numeric columns."],
     }
+
+
+def estimate_empirical_elasticity(df: pd.DataFrame, p_col: str, v_col: str) -> float:
+    """Calculates real log-log price elasticity from dataset if valid, else returns realistic -1.25."""
+    if p_col and v_col and p_col != v_col and len(df) >= 3:
+        clean = df[[p_col, v_col]].dropna()
+        clean = clean[(clean[p_col] > 0) & (clean[v_col] > 0)]
+        if len(clean) >= 3 and clean[p_col].nunique() >= 2:
+            slope, _ = np.polyfit(np.log(clean[p_col]), np.log(clean[v_col]), 1)
+            if -3.5 <= slope <= -0.2:
+                return round(float(slope), 2)
+    return -1.25
 
 
 # --- 7. SIDEBAR ---
@@ -661,14 +674,14 @@ with top_right:
         st.rerun()
 
 
-# --- 9. EXECUTIVE HERO BANNER (NO TUTORIAL BOX) ---
+# --- 9. EXECUTIVE HERO BANNER ---
 profile_name = detect_dataset_profile(df)
 st.markdown(
     f"""
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
         <h1 class="hero-heading">AI-Powered Competitor Intelligence & Market Analysis</h1>
-        <p class="hero-sub">Executive Multi-Metric Analytics, Competitor Duel, Data-Driven SWOT & What-If Profit Simulator</p>
+        <p class="hero-sub">Executive Visual Intelligence, BCG Matrix, Data-Driven SWOT & Econometric What-If Simulator</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -696,9 +709,9 @@ st.divider()
 # --- 11. MAIN TABS ---
 tab1, tab2, tab3 = st.tabs(
     [
-        "📊 Executive Visual Analytics & Duel",
+        "📊 Executive Visual Analytics & BCG Matrix",
         "🧠 Comprehensive SWOT Intelligence",
-        "🎛️ What-If Price & Profit Simulator",
+        "🎛️ Advanced What-If Econometric Simulator",
     ]
 )
 
@@ -724,8 +737,8 @@ with tab1:
 
     c_h, c_s = st.columns([2.2, 1])
     with c_h:
-        st.subheader(f"4-Dimension Visual Intelligence ({profile_name})")
-        st.caption("Each chart presents a unique visual angle with exact values and executive insights.")
+        st.subheader(f"4-Dimension Executive Visuals ({profile_name})")
+        st.caption("Upgraded decision-grade charts: Price Variance, Normalized Multi-KPI Comparison, Market Treemap & BCG Quadrant Matrix.")
     with c_s:
         selected_cat = (
             st.selectbox(
@@ -746,137 +759,122 @@ with tab1:
 
         summary_df = df.groupby(selected_cat, as_index=False).agg(agg_spec).head(12)
 
+        # ROW 1: Graph 1 (Diverging Price Variance vs Market Average) + Graph 2 (Grouped Normalized Multi-Metric Benchmark)
         g1, g2 = st.columns(2)
         with g1:
             if price_col:
-                p_df = summary_df.sort_values(price_col, ascending=False)
+                p_df = summary_df.sort_values(price_col, ascending=True).copy()
                 avg_p = p_df[price_col].mean()
+                p_df["Variance_vs_Avg"] = p_df[price_col] - avg_p
+                p_df["Tier"] = p_df["Variance_vs_Avg"].apply(
+                    lambda x: "Premium (Above Avg)" if x >= 0 else "Value / Budget (Below Avg)"
+                )
                 fig1 = px.bar(
                     p_df,
-                    x=selected_cat,
-                    y=price_col,
-                    text=price_col,
-                    color=selected_cat,
-                    title=f"1. Price & Cost Benchmark ({price_col})",
-                    color_discrete_sequence=palette,
+                    x="Variance_vs_Avg",
+                    y=selected_cat,
+                    orientation="h",
+                    color="Tier",
+                    text=p_df["Variance_vs_Avg"].apply(lambda v: f"{v:+,.0f}"),
+                    title=f"1. Price Positioning Gap vs. Market Average (PKR {avg_p:,.0f})",
+                    color_discrete_map={"Premium (Above Avg)": "#4F46E5", "Value / Budget (Below Avg)": "#10B981"},
                 )
-                fig1.update_traces(texttemplate="%{text:,.1f}", textposition="outside")
-                fig1.add_hline(
-                    y=avg_p,
-                    line_dash="dash",
-                    line_color="#EF4444",
-                    annotation_text=f"Market Avg: {avg_p:,.1f}",
-                    annotation_position="top right",
-                )
-                fig1.update_layout(showlegend=False)
+                fig1.update_traces(textposition="outside")
+                fig1.add_vline(x=0, line_width=2, line_color="#EF4444")
                 st.plotly_chart(style_chart(fig1), use_container_width=True)
                 st.markdown(
-                    f"<div class='chart-note'><b>Pricing Takeaway:</b> <b>{p_df.iloc[0][selected_cat]}</b> has the highest price ({p_df.iloc[0][price_col]:,.1f}), while <b>{p_df.iloc[-1][selected_cat]}</b> is lowest ({p_df.iloc[-1][price_col]:,.1f}).</div>",
+                    f"<div class='chart-note'><b>Pricing Gap Takeaway:</b> Bars to the right sit above the <b>PKR {avg_p:,.0f}</b> market average; green bars to the left offer competitive price savings.</div>",
                     unsafe_allow_html=True,
                 )
 
         with g2:
-            radar_cols = list(dict.fromkeys([c for c in [price_col, rating_col, share_col, volume_col] if c and c in summary_df.columns]))
-            if len(radar_cols) >= 3:
-                fig2 = go.Figure()
-                for _, row_r in summary_df.head(5).iterrows():
-                    norm = [round((row_r[rc] / summary_df[rc].max() * 100) if summary_df[rc].max() else 0, 1) for rc in radar_cols]
-                    fig2.add_trace(
-                        go.Scatterpolar(
-                            r=norm + [norm[0]],
-                            theta=radar_cols + [radar_cols[0]],
-                            fill="toself",
-                            name=str(row_r[selected_cat]),
-                        )
-                    )
-                fig2.update_layout(
-                    polar=dict(radialaxis=dict(visible=True, range=[0, 105])),
-                    title="2. 360° Multi-Metric Competitor Radar (Normalized %)",
-                )
-                st.plotly_chart(style_chart(fig2), use_container_width=True)
-                st.markdown(
-                    "<div class='chart-note'><b>Radar Takeaway:</b> Compares overall strength across all KPIs simultaneously—wider shapes show stronger all-round dominance.</div>",
-                    unsafe_allow_html=True,
-                )
-            elif rating_col:
-                r_df = summary_df.sort_values(rating_col, ascending=True)
+            metric_cols = list(dict.fromkeys([c for c in [price_col, rating_col, share_col, volume_col] if c and c in summary_df.columns]))
+            if len(metric_cols) >= 2:
+                norm_df = summary_df[[selected_cat] + metric_cols].copy()
+                for mc in metric_cols:
+                    mx = norm_df[mc].max()
+                    norm_df[mc] = (norm_df[mc] / mx * 100).round(1) if mx else 0
+                melted = norm_df.melt(id_vars=selected_cat, var_name="KPI", value_name="Score_100")
                 fig2 = px.bar(
-                    r_df,
-                    x=rating_col,
-                    y=selected_cat,
-                    orientation="h",
-                    text=rating_col,
-                    color=selected_cat,
-                    title=f"2. Customer Satisfaction Ranking ({rating_col})",
+                    melted,
+                    x=selected_cat,
+                    y="Score_100",
+                    color="KPI",
+                    barmode="group",
+                    title="2. Multi-KPI Normalized Performance Index (0–100 Scale)",
                     color_discrete_sequence=palette,
                 )
-                fig2.update_traces(texttemplate="%{text:,.2f}", textposition="outside")
-                fig2.update_layout(showlegend=False)
                 st.plotly_chart(style_chart(fig2), use_container_width=True)
                 st.markdown(
-                    "<div class='chart-note'><b>Quality Takeaway:</b> Ranks competitors from lowest to highest satisfaction score.</div>",
+                    "<div class='chart-note'><b>Multi-KPI Takeaway:</b> Compares every competitor across all metrics on a standardized 0–100 scale—reveals exact strengths without radar overlap.</div>",
                     unsafe_allow_html=True,
                 )
 
+        # ROW 2: Graph 3 (Market Share & Volume Treemap) + Graph 4 (BCG Strategic Quadrant Matrix)
         g3, g4 = st.columns(2)
         with g3:
             if share_col:
-                s_df = summary_df.sort_values(share_col, ascending=False)
-                fig3 = px.pie(
-                    s_df,
-                    names=selected_cat,
+                t_df = summary_df[summary_df[share_col] > 0].copy()
+                tot_s = t_df[share_col].sum()
+                t_df["Share_Pct"] = (t_df[share_col] / tot_s * 100).round(1) if tot_s else 0
+                fig3 = px.treemap(
+                    t_df,
+                    path=[selected_cat],
                     values=share_col,
-                    hole=0.52,
-                    title=f"3. Market Share Distribution (% of {share_col})",
-                    color_discrete_sequence=palette,
+                    color="Share_Pct",
+                    color_continuous_scale="Blues",
+                    custom_data=["Share_Pct"],
+                    title=f"3. Market Share Hierarchy Treemap ({share_col})",
                 )
                 fig3.update_traces(
-                    textposition="inside",
-                    textinfo="percent+label",
-                    pull=[0.06 if i == 0 else 0 for i in range(len(s_df))],
+                    texttemplate="<b>%{label}</b><br>Share: %{customdata[0]:.1f}%<br>Value: %{value:,.0f}",
+                    textfont=dict(size=14),
                 )
                 st.plotly_chart(style_chart(fig3), use_container_width=True)
-                tot_s = s_df[share_col].sum()
-                pct_s = (s_df.iloc[0][share_col] / tot_s * 100) if tot_s else 0
+                top_row = t_df.sort_values(share_col, ascending=False).iloc[0]
                 st.markdown(
-                    f"<div class='chart-note'><b>Market Share Takeaway:</b> <b>{s_df.iloc[0][selected_cat]}</b> leads the market with <b>{pct_s:.1f}%</b> share.</div>",
+                    f"<div class='chart-note'><b>Market Dominance Takeaway:</b> Larger blocks signify higher sector control—<b>{top_row[selected_cat]}</b> commands <b>{top_row['Share_Pct']:.1f}%</b> of total volume.</div>",
                     unsafe_allow_html=True,
                 )
 
         with g4:
             if price_col and volume_col and price_col != volume_col:
+                bcg_df = summary_df.copy()
+                med_x = bcg_df[price_col].median()
+                med_y = bcg_df[volume_col].median()
+
+                def classify_bcg(r):
+                    if r[volume_col] >= med_y and r[price_col] >= med_x:
+                        return "Stars (High Price & High Volume)"
+                    elif r[volume_col] >= med_y and r[price_col] < med_x:
+                        return "Cash Cows (Competitive Price & High Volume)"
+                    elif r[volume_col] < med_y and r[price_col] >= med_x:
+                        return "Question Marks (High Price & Low Volume)"
+                    return "Dogs (Low Price & Low Volume)"
+
+                bcg_df["Strategic_Quadrant"] = bcg_df.apply(classify_bcg, axis=1)
                 fig4 = px.scatter(
-                    summary_df,
+                    bcg_df,
                     x=price_col,
                     y=volume_col,
-                    size=share_col if share_col and (summary_df[share_col] > 0).all() else None,
-                    color=selected_cat,
+                    size=share_col if share_col and (bcg_df[share_col] > 0).all() else None,
+                    color="Strategic_Quadrant",
                     text=selected_cat,
-                    size_max=44,
-                    title=f"4. Value-for-Money Bubble Matrix: {price_col} vs. {volume_col}",
-                    color_discrete_sequence=palette,
+                    size_max=42,
+                    title="4. BCG Strategic Quadrant Matrix (Pricing vs. Demand)",
+                    color_discrete_map={
+                        "Stars (High Price & High Volume)": "#4F46E5",
+                        "Cash Cows (Competitive Price & High Volume)": "#10B981",
+                        "Question Marks (High Price & Low Volume)": "#F59E0B",
+                        "Dogs (Low Price & Low Volume)": "#EF4444",
+                    },
                 )
                 fig4.update_traces(textposition="top center")
-                fig4.add_vline(x=summary_df[price_col].mean(), line_dash="dot", line_color="#94A3B8")
-                fig4.add_hline(y=summary_df[volume_col].mean(), line_dash="dot", line_color="#94A3B8")
-                fig4.update_layout(showlegend=False)
+                fig4.add_vline(x=med_x, line_dash="dash", line_color="#94A3B8")
+                fig4.add_hline(y=med_y, line_dash="dash", line_color="#94A3B8")
                 st.plotly_chart(style_chart(fig4), use_container_width=True)
                 st.markdown(
-                    f"<div class='chart-note'><b>Positioning Takeaway:</b> Bubble size shows share; top-left players achieve high <b>{volume_col}</b> at competitive prices.</div>",
-                    unsafe_allow_html=True,
-                )
-            else:
-                fig4 = px.area(
-                    summary_df,
-                    x=selected_cat,
-                    y=price_col or num_cols[0],
-                    markers=True,
-                    title=f"4. Demand & Value Curve ({price_col or num_cols[0]})",
-                    color_discrete_sequence=["#4F46E5"],
-                )
-                st.plotly_chart(style_chart(fig4), use_container_width=True)
-                st.markdown(
-                    "<div class='chart-note'><b>Curve Takeaway:</b> Shows peaks and gaps across segments.</div>",
+                    "<div class='chart-note'><b>BCG Matrix Takeaway:</b> Automatically classifies competitors into <b>Stars, Cash Cows, Question Marks, and Dogs</b> based on median pricing and sales volume.</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -941,83 +939,218 @@ with tab2:
         for a in swot["actions"]:
             st.markdown(a)
 
+# --- TAB 3: ECONOMETRIC & PROFIT-OPTIMIZING WHAT-IF SIMULATOR ---
 with tab3:
-    st.subheader("🎛️ What-If Price, Demand & Profit Decision Simulator")
-    st.caption("Simulate how price adjustments, unit costs, and marketing campaigns impact your revenue and net profit.")
+    st.subheader("🎛️ Advanced Econometric What-If Price & Profit Simulator")
+    st.caption(
+        "Uses log-linear constant price elasticity, diminishing marketing returns, fixed overhead modeling, and profit-maximization curve optimization."
+    )
 
     cat_sim = find_column(df, ["competitor", "brand", "product", "category", "name"], numeric_only=False)
     p_sim = find_column(df, ["price", "cost", "unitprice", "amount", "salesamount"], numeric_only=True)
     v_sim = find_column(df, ["monthly_sales", "sales", "quantity", "volume", "units"], numeric_only=True)
 
-    base_p = float(df[p_sim].mean()) if p_sim else 4500.0
+    empirical_e = estimate_empirical_elasticity(df, p_sim, v_sim)
+    market_avg_price = float(df[p_sim].mean()) if p_sim else 4500.0
+
+    base_p = market_avg_price
     base_v = float(df[v_sim].mean()) if (v_sim and v_sim != p_sim) else 1850.0
 
-    if cat_sim and not df[cat_sim].dropna().empty:
-        b_list = df[cat_sim].dropna().astype(str).unique().tolist()
-        target_b = st.selectbox("Select Brand / Segment to Simulate:", options=b_list, index=0)
-        b_df = df[df[cat_sim].astype(str) == target_b]
-        if p_sim:
-            base_p = float(b_df[p_sim].mean())
-        if v_sim and v_sim != p_sim:
-            base_v = float(b_df[v_sim].mean())
-    else:
-        target_b = "My_Brand"
+    top_c1, top_c2 = st.columns([1.3, 1.7])
+    with top_c1:
+        if cat_sim and not df[cat_sim].dropna().empty:
+            b_list = df[cat_sim].dropna().astype(str).unique().tolist()
+            target_b = st.selectbox("1. Select Brand / Segment to Model:", options=b_list, index=0)
+            b_df = df[df[cat_sim].astype(str) == target_b]
+            if p_sim:
+                base_p = float(b_df[p_sim].mean())
+            if v_sim and v_sim != p_sim:
+                base_v = float(b_df[v_sim].mean())
+        else:
+            target_b = "My_Brand"
 
-    s1, s2, s3 = st.columns(3)
+    with top_c2:
+        elasticity_mode = st.selectbox(
+            "2. Customer Price Sensitivity (Elasticity Model):",
+            options=[
+                f"Auto-Calibrated from Dataset (E = {empirical_e})",
+                "Price-Sensitive / Competitive Retail (E = -1.80)",
+                "Balanced / Standard Consumer Goods (E = -1.25)",
+                "Brand-Loyal / Essential Goods (E = -0.65)",
+            ],
+            index=0,
+        )
+        if "-1.80" in elasticity_mode:
+            elasticity = -1.80
+        elif "-1.25" in elasticity_mode:
+            elasticity = -1.25
+        elif "-0.65" in elasticity_mode:
+            elasticity = -0.65
+        else:
+            elasticity = empirical_e
+
+    s1, s2, s3, s4 = st.columns(4)
     with s1:
-        p_chg = st.slider("Price Adjustment (%)", -30, 30, 0, 1)
+        p_chg = st.slider("Price Change (%)", -35, 35, 0, 1)
     with s2:
-        cost_pct = st.slider("Product Unit Cost (% of Base Price)", 20, 85, 55, 5)
+        var_cost_pct = st.slider("Variable Unit Cost (% of Base Price)", 20, 80, 50, 5)
     with s3:
-        promo_pct = st.slider("Marketing / Promo Demand Boost (%)", 0, 40, 10, 2)
+        promo_spend_pct = st.slider("Marketing Spend (% of Revenue)", 0, 25, 5, 1)
+    with s4:
+        fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=500000, step=50000)
 
-    new_p = base_p * (1 + p_chg / 100.0)
-    mult = max(0.2, 1 + (-1.35 * (p_chg / 100.0)) + (promo_pct / 100.0))
-    new_v = base_v * mult
-    u_cost = base_p * (cost_pct / 100.0)
+    # Econometric Log-Linear Demand Formula: Q_new = Q_base * (P_new / P_base)^elasticity * Marketing_Lift
+    new_p = base_p * (1.0 + p_chg / 100.0)
+    price_ratio = new_p / base_p if base_p > 0 else 1.0
+    price_demand_factor = price_ratio ** elasticity
 
-    old_rev, new_rev = base_p * base_v, new_p * new_v
-    old_prof, new_prof = (base_p - u_cost) * base_v, (new_p - u_cost) * new_v
+    # Diminishing Returns Marketing Lift (Square-root saturation curve)
+    base_mkt_lift = 1.0 + 0.08 * np.sqrt(5.0)
+    new_mkt_lift = 1.0 + 0.08 * np.sqrt(float(promo_spend_pct))
+    mkt_multiplier = new_mkt_lift / base_mkt_lift
+
+    new_v = base_v * price_demand_factor * mkt_multiplier
+
+    unit_var_cost = base_p * (var_cost_pct / 100.0)
+    old_mkt_cost = (base_p * base_v) * 0.05
+    new_mkt_cost = (new_p * new_v) * (promo_spend_pct / 100.0)
+
+    old_rev = base_p * base_v
+    new_rev = new_p * new_v
+
+    old_net_profit = ((base_p - unit_var_cost) * base_v) - old_mkt_cost - fixed_cost
+    new_net_profit = ((new_p - unit_var_cost) * new_v) - new_mkt_cost - fixed_cost
+
+    # Breakeven Units Calculation
+    contribution_margin = new_p - unit_var_cost - (new_p * (promo_spend_pct / 100.0))
+    breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
+
     rev_d = ((new_rev - old_rev) / old_rev * 100) if old_rev else 0
-    prof_d = ((new_prof - old_prof) / abs(old_prof) * 100) if old_prof else 0
+    prof_d = ((new_net_profit - old_net_profit) / abs(old_net_profit) * 100) if old_net_profit else 0
+    vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Simulated Unit Price", f"PKR {new_p:,.0f}", f"{p_chg:+}%")
-    m2.metric("Projected Sales Volume", f"{new_v:,.0f} units", f"{(mult - 1)*100:+.1f}%")
-    m3.metric("Projected Total Revenue", f"PKR {new_rev:,.0f}", f"{rev_d:+.1f}%")
-    m4.metric("Projected Net Profit", f"PKR {new_prof:,.0f}", f"{prof_d:+.1f}%")
+    m1.metric("Simulated Unit Price", f"PKR {new_p:,.0f}", f"{p_chg:+}% (Mkt Avg: {market_avg_price:,.0f})")
+    m2.metric("Projected Sales Volume", f"{new_v:,.0f} units", f"{vol_d:+.1f}% demand")
+    m3.metric("Projected Revenue", f"PKR {new_rev:,.0f}", f"{rev_d:+.1f}%")
+    m4.metric("True Net Profit (After Overhead)", f"PKR {new_net_profit:,.0f}", f"{prof_d:+.1f}%")
 
-    sim_df = pd.DataFrame(
-        {
-            "Scenario": ["Current Baseline", "Simulated Strategy", "Current Baseline", "Simulated Strategy"],
-            "Metric": ["Total Revenue (PKR)", "Total Revenue (PKR)", "Net Profit (PKR)", "Net Profit (PKR)"],
-            "Amount": [old_rev, new_rev, old_prof, new_prof],
-        }
-    )
-    fig_s = px.bar(
-        sim_df,
-        x="Metric",
-        y="Amount",
-        color="Scenario",
-        barmode="group",
-        text="Amount",
-        title=f"Financial Impact Simulation for {target_b}",
-        color_discrete_sequence=["#94A3B8", "#4F46E5"],
-    )
-    fig_s.update_traces(texttemplate="PKR %{text:,.0f}", textposition="outside")
-    st.plotly_chart(style_chart(fig_s), use_container_width=True)
+    # Profit Optimization Curve (-35% to +35% Price Sweep)
+    sweep_pcts = np.arange(-35, 36, 2)
+    sweep_prices = base_p * (1.0 + sweep_pcts / 100.0)
+    sweep_vols = base_v * ((sweep_prices / base_p) ** elasticity) * mkt_multiplier
+    sweep_revs = sweep_prices * sweep_vols
+    sweep_profits = ((sweep_prices - unit_var_cost) * sweep_vols) - (sweep_revs * (promo_spend_pct / 100.0)) - fixed_cost
+
+    opt_idx = int(np.argmax(sweep_profits))
+    opt_price = float(sweep_prices[opt_idx])
+    opt_profit = float(sweep_profits[opt_idx])
+    opt_pct = int(sweep_pcts[opt_idx])
+
+    c_chart1, c_chart2 = st.columns(2)
+    with c_chart1:
+        curve_df = pd.DataFrame(
+            {
+                "Price (PKR)": sweep_prices,
+                "Projected Net Profit (PKR)": sweep_profits,
+                "Projected Revenue (PKR)": sweep_revs,
+            }
+        )
+        fig_opt = go.Figure()
+        fig_opt.add_trace(
+            go.Scatter(
+                x=curve_df["Price (PKR)"],
+                y=curve_df["Projected Net Profit (PKR)"],
+                mode="lines",
+                name="Net Profit Curve",
+                line=dict(color="#4F46E5", width=3),
+            )
+        )
+        fig_opt.add_trace(
+            go.Scatter(
+                x=[new_p],
+                y=[new_net_profit],
+                mode="markers+text",
+                name="Your Current Slider",
+                text=["Current"],
+                textposition="top center",
+                marker=dict(color="#EC4899", size=12),
+            )
+        )
+        fig_opt.add_trace(
+            go.Scatter(
+                x=[opt_price],
+                y=[opt_profit],
+                mode="markers+text",
+                name="Profit-Max Optimal",
+                text=[f"Optimal: PKR {opt_price:,.0f}"],
+                textposition="bottom center",
+                marker=dict(color="#10B981", size=13, symbol="star"),
+            )
+        )
+        fig_opt.update_layout(
+            title=f"Profit Optimization Curve (Elasticity E = {elasticity})",
+            xaxis_title="Unit Price (PKR)",
+            yaxis_title="Monthly Net Profit (PKR)",
+        )
+        st.plotly_chart(style_chart(fig_opt), use_container_width=True)
+
+    with c_chart2:
+        comp_tbl = pd.DataFrame(
+            {
+                "Financial Metric": [
+                    "Unit Selling Price (PKR)",
+                    "Monthly Sales Volume (Units)",
+                    "Gross Revenue (PKR)",
+                    "Total Variable + Promo Cost (PKR)",
+                    "Monthly Fixed Overhead (PKR)",
+                    "True Net Profit (PKR)",
+                    "Breakeven Sales Volume (Units)",
+                ],
+                "Current Baseline": [
+                    f"{base_p:,.0f}",
+                    f"{base_v:,.0f}",
+                    f"{old_rev:,.0f}",
+                    f"{(unit_var_cost * base_v + old_mkt_cost):,.0f}",
+                    f"{fixed_cost:,.0f}",
+                    f"{old_net_profit:,.0f}",
+                    f"{(fixed_cost / max(1, (base_p - unit_var_cost - base_p*0.05))):,.0f}",
+                ],
+                "Simulated Strategy": [
+                    f"{new_p:,.0f} ({p_chg:+}%)",
+                    f"{new_v:,.0f} ({vol_d:+.1f}%)",
+                    f"{new_rev:,.0f} ({rev_d:+.1f}%)",
+                    f"{(unit_var_cost * new_v + new_mkt_cost):,.0f}",
+                    f"{fixed_cost:,.0f}",
+                    f"{new_net_profit:,.0f} ({prof_d:+.1f}%)",
+                    f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable Margin",
+                ],
+            }
+        )
+        st.markdown("#### 📊 Baseline vs. Simulated Financial Statement")
+        st.dataframe(comp_tbl, use_container_width=True, hide_index=True)
+
+        if new_net_profit >= old_net_profit:
+            st.success(
+                f"**AI Pricing Recommendation:** Profit-maximizing price under elasticity `E={elasticity}` is **PKR {opt_price:,.0f}** ({opt_pct:+}% vs base), yielding up to **PKR {opt_profit:,.0f}** monthly net profit."
+            )
+        else:
+            st.warning(
+                f"**Margin Alert:** Current slider reduces net profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Adjusting price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) maximizes profitability."
+            )
 
     rep = (
-        f"EXECUTIVE COMPETITOR & PRICING SIMULATION REPORT\n"
-        f"Brand: {target_b} | Dataset: {profile_name} ({len(df):,} rows)\n\n"
+        f"ECONOMETRIC PRICING & PROFIT SIMULATION REPORT\n"
+        f"Brand: {target_b} | Elasticity Used: {elasticity}\n\n"
         f"Baseline Price: PKR {base_p:,.2f} -> Simulated Price: PKR {new_p:,.2f} ({p_chg:+}%)\n"
-        f"Baseline Volume: {base_v:,.0f} -> Projected Volume: {new_v:,.0f} ({(mult-1)*100:+.1f}%)\n"
+        f"Baseline Volume: {base_v:,.0f} -> Projected Volume: {new_v:,.0f} ({vol_d:+.1f}%)\n"
         f"Baseline Revenue: PKR {old_rev:,.2f} -> Projected Revenue: PKR {new_rev:,.2f} ({rev_d:+.1f}%)\n"
-        f"Baseline Profit: PKR {old_prof:,.2f} -> Projected Profit: PKR {new_prof:,.2f} ({prof_d:+.1f}%)\n"
+        f"Baseline Net Profit: PKR {old_net_profit:,.2f} -> Projected Net Profit: PKR {new_net_profit:,.2f} ({prof_d:+.1f}%)\n"
+        f"Profit-Maximizing Optimal Price: PKR {opt_price:,.2f} (Max Net Profit: PKR {opt_profit:,.2f})\n"
     )
     st.download_button(
-        label="Download Simulation Report (.txt)",
+        label="Download Econometric Simulation Brief (.txt)",
         data=rep.encode("utf-8"),
-        file_name=f"{target_b}_simulation_report.txt",
+        file_name=f"{target_b}_econometric_simulation.txt",
         mime="text/plain",
     )
