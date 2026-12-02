@@ -821,7 +821,7 @@ with tab1:
 
         summary_df = df.groupby(selected_cat, as_index=False).agg(agg_spec).head(12)
 
-        # ROW 1: Graph 1 (Clean Vertical Price Columns + Market Avg) + Graph 2 (Horizontal Customer Rating Progress Bars)
+        # ROW 1: Graph 1 + Graph 2
         g1, g2 = st.columns(2)
         with g1:
             if price_col:
@@ -885,7 +885,7 @@ with tab1:
                     unsafe_allow_html=True,
                 )
 
-        # ROW 2: Graph 3 (Clean Donut Market Share Ring) + Graph 4 (Sales Volume Area & Peak Trend Chart)
+        # ROW 2: Graph 3 + Graph 4
         g3, g4 = st.columns(2)
         with g3:
             if share_col:
@@ -1013,49 +1013,56 @@ with tab2:
         for a in swot["actions"]:
             st.markdown(a)
 
-# --- TAB 3: ECONOMETRIC & PROFIT-OPTIMIZING WHAT-IF SIMULATOR ---
+# --- TAB 3: MULTI-VARIABLE ECONOMETRIC & GAME-THEORY WHAT-IF SIMULATOR ---
 with tab3:
-    st.subheader("🎛️ Advanced Econometric What-If Price & Profit Simulator")
+    st.subheader("🎛️ Advanced Econometric & Game-Theory What-If Simulator")
     st.caption(
-        "Uses log-linear constant price elasticity, diminishing marketing returns, fixed overhead modeling, and profit-maximization curve optimization."
+        "All charts below dynamically recalculate in real time as you adjust pricing, unit costs, marketing spend, competitor reaction, and quality upgrades."
     )
 
     cat_sim = find_column(df, ["competitor", "brand", "product", "category", "name"], numeric_only=False)
     p_sim = find_column(df, ["price", "cost", "unitprice", "amount", "salesamount"], numeric_only=True)
     v_sim = find_column(df, ["monthly_sales", "sales", "quantity", "volume", "units"], numeric_only=True)
+    s_sim = find_column(df, ["market_share", "share"], numeric_only=True)
 
     empirical_e = estimate_empirical_elasticity(df, p_sim, v_sim)
     market_avg_price = float(df[p_sim].mean()) if p_sim else 4500.0
+    total_mkt_vol = float(df[v_sim].sum()) if (v_sim and v_sim != p_sim) else 7700.0
 
     base_p = market_avg_price
     base_v = float(df[v_sim].mean()) if (v_sim and v_sim != p_sim) else 1850.0
+    base_share = 24.0
 
-    top_c1, top_c2 = st.columns([1.3, 1.7])
+    top_c1, top_c2 = st.columns([1.2, 1.8])
     with top_c1:
         if cat_sim and not df[cat_sim].dropna().empty:
             b_list = df[cat_sim].dropna().astype(str).unique().tolist()
-            target_b = st.selectbox("1. Select Brand / Segment to Model:", options=b_list, index=0)
+            target_b = st.selectbox("1. Select Brand / Segment to Simulate:", options=b_list, index=0)
             b_df = df[df[cat_sim].astype(str) == target_b]
             if p_sim:
                 base_p = float(b_df[p_sim].mean())
             if v_sim and v_sim != p_sim:
                 base_v = float(b_df[v_sim].mean())
+            if s_sim and s_sim in b_df.columns:
+                base_share = float(b_df[s_sim].mean())
+            else:
+                base_share = round((base_v / total_mkt_vol * 100) if total_mkt_vol > 0 else 24.0, 1)
         else:
             target_b = "My_Brand"
 
     with top_c2:
         elasticity_mode = st.selectbox(
-            "2. Customer Price Sensitivity (Elasticity Model):",
+            "2. Customer Price Elasticity Regime:",
             options=[
                 f"Auto-Calibrated from Dataset (E = {empirical_e})",
-                "Price-Sensitive / Competitive Retail (E = -1.80)",
-                "Balanced / Standard Consumer Goods (E = -1.25)",
+                "Highly Price-Sensitive Retail (E = -1.85)",
+                "Balanced Consumer Goods (E = -1.25)",
                 "Brand-Loyal / Essential Goods (E = -0.65)",
             ],
             index=0,
         )
-        if "-1.80" in elasticity_mode:
-            elasticity = -1.80
+        if "-1.85" in elasticity_mode:
+            elasticity = -1.85
         elif "-1.25" in elasticity_mode:
             elasticity = -1.25
         elif "-0.65" in elasticity_mode:
@@ -1063,70 +1070,131 @@ with tab3:
         else:
             elasticity = empirical_e
 
-    s1, s2, s3, s4 = st.columns(4)
+    # ROW 1 SLIDERS (Core Financial Levers)
+    s1, s2, s3 = st.columns(3)
     with s1:
-        p_chg = st.slider("Price Change (%)", -35, 35, 0, 1)
+        p_chg = st.slider("Your Price Adjustment (%)", -35, 35, 0, 1)
     with s2:
-        var_cost_pct = st.slider("Variable Unit Cost (% of Base Price)", 20, 80, 50, 5)
+        var_cost_pct = st.slider("Variable Unit Cost (% of Base Price)", 20, 80, 50, 2)
     with s3:
-        promo_spend_pct = st.slider("Marketing Spend (% of Revenue)", 0, 25, 5, 1)
+        promo_spend_pct = st.slider("Marketing & Promo Spend (% of Revenue)", 0, 25, 5, 1)
+
+    # ROW 2 SLIDERS (Game-Theory Competitor Reaction, Quality Upgrade & Fixed Overhead)
+    s4, s5, s6 = st.columns(3)
     with s4:
-        fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=500000, step=50000)
+        rival_reaction_pct = st.slider(
+            "Competitor Price Reaction (%)",
+            -25,
+            15,
+            0,
+            1,
+            help="Simulates rivals cutting or raising their prices in response to your move.",
+        )
+    with s5:
+        quality_boost_pct = st.slider(
+            "Product Quality / Loyalty Upgrade (%)",
+            0,
+            25,
+            0,
+            1,
+            help="Higher quality reduces price sensitivity and lifts organic demand (adds +0.4% unit cost per 1% upgrade).",
+        )
+    with s6:
+        fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=450000, step=50000)
 
+    # --- ECONOMETRIC & CROSS-ELASTICITY ENGINE ---
     new_p = base_p * (1.0 + p_chg / 100.0)
-    price_ratio = new_p / base_p if base_p > 0 else 1.0
-    price_demand_factor = price_ratio ** elasticity
+    rival_factor = 1.0 + (rival_reaction_pct / 100.0)
+    # Effective relative price ratio accounts for rival reaction (cross-elasticity = 0.55)
+    effective_price_ratio = (new_p / base_p) / (rival_factor ** 0.55) if base_p > 0 else 1.0
 
-    base_mkt_lift = 1.0 + 0.08 * np.sqrt(5.0)
-    new_mkt_lift = 1.0 + 0.08 * np.sqrt(float(promo_spend_pct))
+    # Quality upgrade softens negative price elasticity and adds organic demand
+    effective_elasticity = min(-0.2, elasticity * (1.0 - quality_boost_pct * 0.012))
+    price_demand_factor = effective_price_ratio ** effective_elasticity
+
+    base_mkt_lift = 1.0 + 0.09 * np.sqrt(5.0)
+    new_mkt_lift = 1.0 + 0.09 * np.sqrt(float(promo_spend_pct))
     mkt_multiplier = new_mkt_lift / base_mkt_lift
+    quality_demand_lift = 1.0 + (quality_boost_pct * 0.008)
 
-    new_v = base_v * price_demand_factor * mkt_multiplier
+    new_v = base_v * price_demand_factor * mkt_multiplier * quality_demand_lift
 
-    unit_var_cost = base_p * (var_cost_pct / 100.0)
+    # Costs & Profit
+    base_unit_cost = base_p * (var_cost_pct / 100.0)
+    new_unit_cost = base_unit_cost * (1.0 + quality_boost_pct * 0.004)
+
     old_mkt_cost = (base_p * base_v) * 0.05
     new_mkt_cost = (new_p * new_v) * (promo_spend_pct / 100.0)
 
     old_rev = base_p * base_v
     new_rev = new_p * new_v
 
-    old_net_profit = ((base_p - unit_var_cost) * base_v) - old_mkt_cost - fixed_cost
-    new_net_profit = ((new_p - unit_var_cost) * new_v) - new_mkt_cost - fixed_cost
+    old_net_profit = ((base_p - base_unit_cost) * base_v) - old_mkt_cost - fixed_cost
+    new_net_profit = ((new_p - new_unit_cost) * new_v) - new_mkt_cost - fixed_cost
 
-    contribution_margin = new_p - unit_var_cost - (new_p * (promo_spend_pct / 100.0))
-    breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
+    old_margin_pct = (old_net_profit / old_rev * 100) if old_rev > 0 else 0
+    new_margin_pct = (new_net_profit / new_rev * 100) if new_rev > 0 else 0
+
+    # Dynamic Market Share Projection
+    other_mkt_vol = max(1000.0, total_mkt_vol - base_v)
+    new_share_pct = (new_v / (new_v + other_mkt_vol)) * 100.0
+    share_delta = new_share_pct - base_share
 
     rev_d = ((new_rev - old_rev) / old_rev * 100) if old_rev else 0
     prof_d = ((new_net_profit - old_net_profit) / abs(old_net_profit) * 100) if old_net_profit else 0
     vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Simulated Unit Price", f"PKR {new_p:,.0f}", f"{p_chg:+}% (Mkt Avg: {market_avg_price:,.0f})")
-    m2.metric("Projected Sales Volume", f"{new_v:,.0f} units", f"{vol_d:+.1f}% demand")
+    # 6 LIVE EXECUTIVE METRICS
+    m1, m2, m3, m4, m5, m6 = st.columns(6)
+    m1.metric("Simulated Price", f"PKR {new_p:,.0f}", f"{p_chg:+}%")
+    m2.metric("Projected Volume", f"{new_v:,.0f}", f"{vol_d:+.1f}%")
     m3.metric("Projected Revenue", f"PKR {new_rev:,.0f}", f"{rev_d:+.1f}%")
-    m4.metric("True Net Profit (After Overhead)", f"PKR {new_net_profit:,.0f}", f"{prof_d:+.1f}%")
+    m4.metric("True Net Profit", f"PKR {new_net_profit:,.0f}", f"{prof_d:+.1f}%")
+    m5.metric("Net Profit Margin", f"{new_margin_pct:.1f}%", f"{new_margin_pct - old_margin_pct:+.1f} pts")
+    m6.metric("Est. Market Share", f"{new_share_pct:.1f}%", f"{share_delta:+.1f}%")
 
+    # --- LIVE DYNAMIC CHARTS ROW 1: Multi-Curve Optimization + Waterfall Profit Bridge ---
     sweep_pcts = np.arange(-35, 36, 2)
     sweep_prices = base_p * (1.0 + sweep_pcts / 100.0)
-    sweep_vols = base_v * ((sweep_prices / base_p) ** elasticity) * mkt_multiplier
+    sweep_eff_ratios = (sweep_prices / base_p) / (rival_factor ** 0.55)
+    sweep_vols = base_v * (sweep_eff_ratios ** effective_elasticity) * mkt_multiplier * quality_demand_lift
     sweep_revs = sweep_prices * sweep_vols
-    sweep_profits = ((sweep_prices - unit_var_cost) * sweep_vols) - (sweep_revs * (promo_spend_pct / 100.0)) - fixed_cost
+    sweep_costs = (new_unit_cost * sweep_vols) + (sweep_revs * (promo_spend_pct / 100.0)) + fixed_cost
+    sweep_profits = sweep_revs - sweep_costs
 
     opt_idx = int(np.argmax(sweep_profits))
     opt_price = float(sweep_prices[opt_idx])
     opt_profit = float(sweep_profits[opt_idx])
     opt_pct = int(sweep_pcts[opt_idx])
 
-    c_chart1, c_chart2 = st.columns(2)
-    with c_chart1:
+    ch1, ch2 = st.columns(2)
+    with ch1:
         fig_opt = go.Figure()
+        fig_opt.add_trace(
+            go.Scatter(
+                x=sweep_prices,
+                y=sweep_revs,
+                mode="lines",
+                name="Gross Revenue",
+                line=dict(color="#0EA5E9", width=2.5, dash="dot"),
+            )
+        )
+        fig_opt.add_trace(
+            go.Scatter(
+                x=sweep_prices,
+                y=sweep_costs,
+                mode="lines",
+                name="Total Operating Cost",
+                line=dict(color="#F59E0B", width=2.5, dash="dash"),
+            )
+        )
         fig_opt.add_trace(
             go.Scatter(
                 x=sweep_prices,
                 y=sweep_profits,
                 mode="lines",
-                name="Net Profit Curve",
-                line=dict(color="#4F46E5", width=3),
+                name="True Net Profit",
+                line=dict(color="#4F46E5", width=3.5),
             )
         )
         fig_opt.add_trace(
@@ -1134,10 +1202,10 @@ with tab3:
                 x=[new_p],
                 y=[new_net_profit],
                 mode="markers+text",
-                name="Your Current Slider",
-                text=["Current"],
+                name="Active Simulation",
+                text=[f"Now: PKR {new_p:,.0f}"],
                 textposition="top center",
-                marker=dict(color="#EC4899", size=12),
+                marker=dict(color="#EC4899", size=13),
             )
         )
         fig_opt.add_trace(
@@ -1145,75 +1213,157 @@ with tab3:
                 x=[opt_price],
                 y=[opt_profit],
                 mode="markers+text",
-                name="Profit-Max Optimal",
-                text=[f"Optimal: PKR {opt_price:,.0f}"],
+                name="Max Profit Optimum",
+                text=[f"★ Optimal: PKR {opt_price:,.0f}"],
                 textposition="bottom center",
-                marker=dict(color="#10B981", size=13, symbol="star"),
+                marker=dict(color="#10B981", size=15, symbol="star"),
             )
         )
         fig_opt.update_layout(
-            title=f"Profit Optimization Curve (Elasticity E = {elasticity})",
-            xaxis_title="Unit Price (PKR)",
-            yaxis_title="Monthly Net Profit (PKR)",
+            title=f"1. Live Revenue, Cost & Profit Optimization Curve (Eff. E = {effective_elasticity:.2f})",
+            xaxis_title="Simulated Selling Price (PKR)",
+            yaxis_title="Monthly Amount (PKR)",
         )
         st.plotly_chart(style_chart(fig_opt), use_container_width=True)
 
-    with c_chart2:
+    with ch2:
+        # Dynamic Profit Bridge Waterfall Chart (Baseline Profit -> New Profit)
+        price_effect = (new_p - base_p) * base_v
+        volume_effect = (new_v - base_v) * (new_p - new_unit_cost)
+        cost_quality_effect = -((new_unit_cost - base_unit_cost) * base_v)
+        mkt_effect = -(new_mkt_cost - old_mkt_cost)
+
+        fig_wf = go.Figure(
+            go.Waterfall(
+                name="Profit Bridge",
+                orientation="v",
+                measure=["absolute", "relative", "relative", "relative", "relative", "total"],
+                x=[
+                    "Baseline Profit",
+                    "Price Change",
+                    "Demand / Rival Shift",
+                    "Quality Cost",
+                    "Marketing Spend",
+                    "Simulated Profit",
+                ],
+                textposition="outside",
+                text=[
+                    f"{old_net_profit:,.0f}",
+                    f"{price_effect:+,.0f}",
+                    f"{volume_effect:+,.0f}",
+                    f"{cost_quality_effect:+,.0f}",
+                    f"{mkt_effect:+,.0f}",
+                    f"{new_net_profit:,.0f}",
+                ],
+                y=[old_net_profit, price_effect, volume_effect, cost_quality_effect, mkt_effect, new_net_profit],
+                connector={"line": {"color": "#94A3B8"}},
+                increasing={"marker": {"color": "#10B981"}},
+                decreasing={"marker": {"color": "#EF4444"}},
+                totals={"marker": {"color": "#4F46E5"}},
+            )
+        )
+        fig_wf.update_layout(
+            title="2. Live Profit Waterfall Bridge (What Drove Your Profit Change)",
+            yaxis_title="Net Profit Impact (PKR)",
+            showlegend=False,
+        )
+        st.plotly_chart(style_chart(fig_wf), use_container_width=True)
+
+    # --- LIVE DYNAMIC CHART ROW 2: Competitor Market Share & Price Shift + Statement ---
+    ch3, ch4 = st.columns([1.15, 0.85])
+    with ch3:
+        if cat_sim and p_sim and v_sim and p_sim != v_sim:
+            comp_sim_df = df.groupby(cat_sim, as_index=False).agg({p_sim: "mean", v_sim: "sum"}).head(8)
+            comp_sim_df["Scenario"] = "Market Rival"
+            mask_target = comp_sim_df[cat_sim].astype(str) == target_b
+            if mask_target.any():
+                comp_sim_df.loc[mask_target, p_sim] = new_p
+                comp_sim_df.loc[mask_target, v_sim] = new_v
+                comp_sim_df.loc[mask_target, "Scenario"] = f"{target_b} (Simulated)"
+            comp_sim_df[p_sim] = comp_sim_df.apply(
+                lambda r: r[p_sim] * rival_factor if r["Scenario"] == "Market Rival" else r[p_sim],
+                axis=1,
+            )
+            tot_sim_v = comp_sim_df[v_sim].sum()
+            comp_sim_df["Projected_Share_%"] = (comp_sim_df[v_sim] / tot_sim_v * 100).round(1) if tot_sim_v > 0 else 0
+
+            fig_mkt = px.bar(
+                comp_sim_df.sort_values("Projected_Share_%", ascending=False),
+                x=cat_sim,
+                y="Projected_Share_%",
+                color="Scenario",
+                text="Projected_Share_%",
+                title="3. Live Competitor Market Share Shift After Your Strategy",
+                color_discrete_map={"Market Rival": "#94A3B8", f"{target_b} (Simulated)": "#4F46E5"},
+            )
+            fig_mkt.update_traces(texttemplate="%{text:.1f}%", textposition="outside", cliponaxis=False)
+            fig_mkt.update_yaxes(range=[0, comp_sim_df["Projected_Share_%"].max() * 1.22])
+            st.plotly_chart(style_chart(fig_mkt), use_container_width=True)
+        else:
+            st.info("Upload a dataset with Brand/Competitor, Price, and Sales Volume columns to view live market share shifts.")
+
+    with ch4:
+        contribution_margin = new_p - new_unit_cost - (new_p * (promo_spend_pct / 100.0))
+        breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
+
         comp_tbl = pd.DataFrame(
             {
                 "Financial Metric": [
-                    "Unit Selling Price (PKR)",
-                    "Monthly Sales Volume (Units)",
+                    "Selling Price (PKR)",
+                    "Sales Volume (Units)",
                     "Gross Revenue (PKR)",
-                    "Total Variable + Promo Cost (PKR)",
-                    "Monthly Fixed Overhead (PKR)",
+                    "Variable + Quality Cost (PKR)",
+                    "Marketing Spend (PKR)",
+                    "Fixed Overhead (PKR)",
                     "True Net Profit (PKR)",
-                    "Breakeven Sales Volume (Units)",
+                    "Breakeven Volume (Units)",
                 ],
-                "Current Baseline": [
+                "Baseline": [
                     f"{base_p:,.0f}",
                     f"{base_v:,.0f}",
                     f"{old_rev:,.0f}",
-                    f"{(unit_var_cost * base_v + old_mkt_cost):,.0f}",
+                    f"{(base_unit_cost * base_v):,.0f}",
+                    f"{old_mkt_cost:,.0f}",
                     f"{fixed_cost:,.0f}",
                     f"{old_net_profit:,.0f}",
-                    f"{(fixed_cost / max(1, (base_p - unit_var_cost - base_p*0.05))):,.0f}",
+                    f"{(fixed_cost / max(1, (base_p - base_unit_cost - base_p*0.05))):,.0f}",
                 ],
-                "Simulated Strategy": [
+                "Simulated": [
                     f"{new_p:,.0f} ({p_chg:+}%)",
                     f"{new_v:,.0f} ({vol_d:+.1f}%)",
                     f"{new_rev:,.0f} ({rev_d:+.1f}%)",
-                    f"{(unit_var_cost * new_v + new_mkt_cost):,.0f}",
+                    f"{(new_unit_cost * new_v):,.0f}",
+                    f"{new_mkt_cost:,.0f}",
                     f"{fixed_cost:,.0f}",
                     f"{new_net_profit:,.0f} ({prof_d:+.1f}%)",
-                    f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable Margin",
+                    f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable",
                 ],
             }
         )
-        st.markdown("#### 📊 Baseline vs. Simulated Financial Statement")
+        st.markdown("#### 📊 Live P&L Statement")
         st.dataframe(comp_tbl, use_container_width=True, hide_index=True)
 
         if new_net_profit >= old_net_profit:
             st.success(
-                f"**AI Pricing Recommendation:** Profit-maximizing price under elasticity `E={elasticity}` is **PKR {opt_price:,.0f}** ({opt_pct:+}% vs base), yielding up to **PKR {opt_profit:,.0f}** monthly net profit."
+                f"**Optimal Strategy Insight:** Under current settings, profit peaks at **PKR {opt_price:,.0f}** ({opt_pct:+}% vs base), generating **PKR {opt_profit:,.0f}** monthly net profit."
             )
         else:
             st.warning(
-                f"**Margin Alert:** Current slider reduces net profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Adjusting price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) maximizes profitability."
+                f"**Profit Alert:** Current settings reduce profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Move price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) to maximize profit."
             )
 
     rep = (
-        f"ECONOMETRIC PRICING & PROFIT SIMULATION REPORT\n"
-        f"Brand: {target_b} | Elasticity Used: {elasticity}\n\n"
-        f"Baseline Price: PKR {base_p:,.2f} -> Simulated Price: PKR {new_p:,.2f} ({p_chg:+}%)\n"
-        f"Baseline Volume: {base_v:,.0f} -> Projected Volume: {new_v:,.0f} ({vol_d:+.1f}%)\n"
-        f"Baseline Revenue: PKR {old_rev:,.2f} -> Projected Revenue: PKR {new_rev:,.2f} ({rev_d:+.1f}%)\n"
-        f"Baseline Net Profit: PKR {old_net_profit:,.2f} -> Projected Net Profit: PKR {new_net_profit:,.2f} ({prof_d:+.1f}%)\n"
+        f"ADVANCED ECONOMETRIC & GAME-THEORY SIMULATION REPORT\n"
+        f"Brand: {target_b} | Effective Elasticity: {effective_elasticity:.2f}\n\n"
+        f"Price: PKR {base_p:,.2f} -> PKR {new_p:,.2f} ({p_chg:+}%) | Rival Reaction: {rival_reaction_pct:+}%\n"
+        f"Volume: {base_v:,.0f} -> {new_v:,.0f} ({vol_d:+.1f}%) | Market Share: {base_share:.1f}% -> {new_share_pct:.1f}%\n"
+        f"Revenue: PKR {old_rev:,.2f} -> PKR {new_rev:,.2f} ({rev_d:+.1f}%)\n"
+        f"True Net Profit: PKR {old_net_profit:,.2f} -> PKR {new_net_profit:,.2f} ({prof_d:+.1f}%)\n"
         f"Profit-Maximizing Optimal Price: PKR {opt_price:,.2f} (Max Net Profit: PKR {opt_profit:,.2f})\n"
     )
     st.download_button(
-        label="Download Econometric Simulation Brief (.txt)",
+        label="Download Full Simulation Brief (.txt)",
         data=rep.encode("utf-8"),
-        file_name=f"{target_b}_econometric_simulation.txt",
+        file_name=f"{target_b}_advanced_simulation.txt",
         mime="text/plain",
     )
