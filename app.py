@@ -163,50 +163,54 @@ if "theme_mode" not in st.session_state:
     st.session_state.theme_mode = "Light"
 
 
-# --- 4. ATTRACTIVE EMERALD, AMBER-GOLD & CORAL THEME (CRYSTAL CLEAR LIGHT & DARK) ---
+# --- 4. ULTRA-AESTHETIC ROYAL PLUM, ROSE-GOLD & LUMINOUS TEAL PALETTE ---
 def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
     if is_dark:
-        bg_main = "#13191D"
-        bg_card = "#1B242A"
-        bg_sidebar = "#171F24"
-        input_bg = "#232E35"
-        text_bright = "#F8FAFC"
-        text_sub = "#CBD5E1"
-        border_col = "#31414B"
-        soft_tint = "#1E2D2B"
-        accent = "#10B981"
-        accent_2 = "#F59E0B"
-        hero_bg = "linear-gradient(135deg, #13382E 0%, #1F2933 55%, #3B2814 100%)"
-        glass_bg = "linear-gradient(145deg, #232E35, #171F24)"
-        glass_border = "rgba(16, 185, 129, 0.45)"
+        # Luxury Velvet Obsidian + Royal Violet + Rose-Gold + Teal
+        bg_main = "#110F1A"
+        bg_card = "#1A1728"
+        bg_sidebar = "#151221"
+        input_bg = "#231F36"
+        text_bright = "#F8F7FC"
+        text_sub = "#CFCBE0"
+        border_col = "#342E4F"
+        soft_tint = "#241E3D"
+        accent = "#8B5CF6"       # Luminous Royal Violet
+        accent_2 = "#F43F5E"     # Champagne Rose-Coral
+        accent_3 = "#14B8A6"     # Silk Teal
+        hero_bg = "linear-gradient(135deg, #241744 0%, #1B182E 52%, #3B1733 100%)"
+        glass_bg = "linear-gradient(145deg, #26213D, #171426)"
+        glass_border = "rgba(139, 92, 246, 0.55)"
         knob_pos = "translateX(84px)"
-        knob_bg = "#10B981"
+        knob_bg = "#8B5CF6"
         left_op = "1"
         right_op = "0"
-        sb_card_bg = "linear-gradient(145deg, #1E282F, #171F24)"
-        sb_hover_bg = "linear-gradient(145deg, #163A32, #232E35)"
+        sb_card_bg = "linear-gradient(145deg, #1E1A2E, #161324)"
+        sb_hover_bg = "linear-gradient(145deg, #2B214A, #211B36)"
     else:
-        bg_main = "#F6F8F7"
+        # Soft Aesthetic Pearl-Lavender + Royal Plum + Rose-Gold + Teal
+        bg_main = "#F6F4FA"
         bg_card = "#FFFFFF"
-        bg_sidebar = "#EEF3F1"
+        bg_sidebar = "#EFEBF7"
         input_bg = "#FFFFFF"
-        text_bright = "#111827"
-        text_sub = "#374151"
-        border_col = "#CBD5D1"
-        soft_tint = "#ECFDF5"
-        accent = "#059669"
-        accent_2 = "#D97706"
-        hero_bg = "linear-gradient(135deg, #ECFDF5 0%, #FEF3C7 100%)"
-        glass_bg = "linear-gradient(145deg, #E2E8E5, #CBD5D1)"
+        text_bright = "#181429"
+        text_sub = "#433D5C"
+        border_col = "#DDD6FE"
+        soft_tint = "#F3E8FF"
+        accent = "#6D28D9"       # Rich Royal Plum
+        accent_2 = "#DB2777"     # Aesthetic Rose-Magenta
+        accent_3 = "#0D9488"     # Luxe Teal
+        hero_bg = "linear-gradient(135deg, #F3E8FF 0%, #FCE7F3 52%, #CCFBF1 100%)"
+        glass_bg = "linear-gradient(145deg, #E9E2F5, #D8CEEB)"
         glass_border = "#FFFFFF"
         knob_pos = "translateX(0px)"
         knob_bg = "#FFFFFF"
         left_op = "0"
         right_op = "1"
-        sb_card_bg = "linear-gradient(145deg, #FFFFFF, #F3F7F5)"
-        sb_hover_bg = "linear-gradient(145deg, #ECFDF5, #FEF3C7)"
+        sb_card_bg = "linear-gradient(145deg, #FFFFFF, #F5F1FC)"
+        sb_hover_bg = "linear-gradient(145deg, #F3E8FF, #FCE7F3)"
 
     st.markdown(
         f"""
@@ -270,15 +274,15 @@ def apply_safe_theme():
             border-radius: 16px;
             padding: 1rem 1.05rem;
             margin-bottom: 0.75rem;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 6px 18px rgba(109, 40, 217, 0.08);
             transition: all 0.3s ease;
             cursor: pointer;
         }}
         .sb-profile-card:hover {{
             transform: translateY(-3px);
             background: {sb_hover_bg};
-            border-color: {accent};
-            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.25);
+            border-color: {accent_2};
+            box-shadow: 0 12px 26px rgba(219, 39, 119, 0.22);
         }}
         .sb-avatar-row {{
             display: flex;
@@ -289,7 +293,7 @@ def apply_safe_theme():
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #059669 0%, #D97706 100%);
+            background: linear-gradient(135deg, #6D28D9 0%, #DB2777 100%);
             color: #FFFFFF !important;
             font-weight: 900;
             font-size: 1.05rem;
@@ -312,9 +316,9 @@ def apply_safe_theme():
         .sb-status-pill {{
             display: inline-block;
             margin-top: 0.65rem;
-            background: rgba(16, 185, 129, 0.16);
-            border: 1px solid rgba(16, 185, 129, 0.5);
-            color: {accent} !important;
+            background: rgba(13, 148, 136, 0.14);
+            border: 1px solid rgba(13, 148, 136, 0.45);
+            color: {accent_3} !important;
             font-size: 0.72rem;
             font-weight: 800;
             padding: 2px 10px;
@@ -334,7 +338,7 @@ def apply_safe_theme():
             transform: translateY(-2px);
             background: {sb_hover_bg};
             border-color: {accent_2};
-            box-shadow: 0 10px 22px rgba(217, 119, 6, 0.25);
+            box-shadow: 0 10px 22px rgba(219, 39, 119, 0.22);
         }}
         .sb-data-title {{
             font-size: 0.96rem;
@@ -359,7 +363,7 @@ def apply_safe_theme():
             color: {text_bright} !important;
         }}
         section[data-testid="stSidebar"] div[data-testid="stFileUploader"] button {{
-            background: linear-gradient(135deg, #059669 0%, #D97706 100%) !important;
+            background: linear-gradient(135deg, #6D28D9 0%, #DB2777 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
         }}
@@ -367,12 +371,12 @@ def apply_safe_theme():
             transform: translateY(-2px);
             border-style: solid !important;
             border-color: {accent_2} !important;
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 10px 24px rgba(109, 40, 217, 0.22);
         }}
         .sb-file-status {{
             background: {sb_card_bg};
             border: 1.5px solid {border_col};
-            border-left: 4px solid {accent};
+            border-left: 4px solid {accent_3};
             border-radius: 12px;
             padding: 0.72rem 0.9rem;
             margin-top: 0.55rem;
@@ -385,27 +389,27 @@ def apply_safe_theme():
         }}
         .sb-file-status:hover {{
             transform: translateY(-2px);
-            border-color: {accent};
+            border-color: {accent_3};
             background: {sb_hover_bg};
         }}
         section[data-testid="stSidebar"] .stButton > button {{
-            background: linear-gradient(135deg, #374151 0%, #1F2937 100%) !important;
+            background: linear-gradient(135deg, #312E4A 0%, #1E1B2E 100%) !important;
             border: 1px solid {border_col} !important;
             transition: all 0.28s ease !important;
         }}
         section[data-testid="stSidebar"] .stButton > button:hover {{
-            background: linear-gradient(135deg, #DC2626 0%, #E11D48 100%) !important;
+            background: linear-gradient(135deg, #E11D48 0%, #BE185D 100%) !important;
             transform: translateY(-2px) !important;
             box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35) !important;
         }}
 
         /* Top Login Title Banner */
         .brand-top-banner {{
-            background: linear-gradient(135deg, #064E3B 0%, #047857 52%, #B45309 100%);
+            background: linear-gradient(135deg, #3B0764 0%, #6D28D9 52%, #BE185D 100%);
             padding: 1.9rem 2.2rem;
             border-radius: 20px;
-            border: 2px solid rgba(251, 191, 36, 0.45);
-            box-shadow: 0 12px 30px rgba(6, 78, 59, 0.25);
+            border: 2px solid rgba(244, 114, 182, 0.45);
+            box-shadow: 0 14px 34px rgba(109, 40, 217, 0.28);
             text-align: center;
             margin-top: 0.4rem;
             margin-bottom: 1.5rem;
@@ -414,9 +418,9 @@ def apply_safe_theme():
         }}
         .brand-top-banner:hover {{
             transform: translateY(-4px) scale(1.01);
-            background: linear-gradient(135deg, #047857 0%, #059669 50%, #D97706 100%);
-            border-color: #FDE68A;
-            box-shadow: 0 20px 44px rgba(217, 119, 6, 0.35);
+            background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #DB2777 100%);
+            border-color: #FBCFE8;
+            box-shadow: 0 20px 44px rgba(219, 39, 119, 0.35);
         }}
         .brand-logo-badge {{
             display: inline-flex;
@@ -424,7 +428,7 @@ def apply_safe_theme():
             gap: 8px;
             background: rgba(255, 255, 255, 0.16);
             border: 1px solid rgba(255, 255, 255, 0.35);
-            color: #FEF3C7 !important;
+            color: #FCE7F3 !important;
             font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.12em;
@@ -434,7 +438,7 @@ def apply_safe_theme():
             margin-bottom: 0.75rem;
         }}
         .brand-main-title {{
-            background: linear-gradient(90deg, #FFFFFF 0%, #FEF08A 50%, #A7F3D0 100%);
+            background: linear-gradient(90deg, #FFFFFF 0%, #FBCFE8 50%, #99F6E4 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 2.25rem;
@@ -443,7 +447,7 @@ def apply_safe_theme():
             line-height: 1.22;
         }}
         .brand-tagline {{
-            color: #ECFDF5 !important;
+            color: #F3E8FF !important;
             font-size: 0.96rem;
             font-weight: 500;
             margin: 0.55rem 0 0 0;
@@ -459,7 +463,7 @@ def apply_safe_theme():
             font-size: 1.55rem;
             font-weight: 900;
             letter-spacing: 1px;
-            background: linear-gradient(90deg, #059669, #D97706, #E11D48);
+            background: linear-gradient(90deg, #6D28D9, #DB2777, #0D9488);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 0.2rem;
@@ -467,12 +471,12 @@ def apply_safe_theme():
         .google-head-title {{
             font-size: 1.45rem;
             font-weight: 700;
-            color: #111827 !important;
+            color: #181429 !important;
             margin: 0;
         }}
         .google-head-sub {{
             font-size: 0.92rem;
-            color: #4B5563 !important;
+            color: #433D5C !important;
             margin-top: 0.25rem;
         }}
 
@@ -490,7 +494,7 @@ def apply_safe_theme():
             border-radius: 999px;
             background: {glass_bg};
             border: 1.5px solid {glass_border};
-            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+            box-shadow: 0 8px 20px rgba(109, 40, 217, 0.16);
             display: flex;
             align-items: center;
             padding: 4px;
@@ -516,7 +520,7 @@ def apply_safe_theme():
             left: 22px;
             font-size: 1rem;
             font-weight: 700;
-            color: #F8FAFC !important;
+            color: #F8F7FC !important;
             opacity: {left_op};
         }}
         .glass-lbl-right {{
@@ -524,7 +528,7 @@ def apply_safe_theme():
             right: 22px;
             font-size: 1rem;
             font-weight: 700;
-            color: #111827 !important;
+            color: #181429 !important;
             opacity: {right_op};
         }}
 
@@ -532,26 +536,26 @@ def apply_safe_theme():
         .hero-box {{
             background: {hero_bg};
             padding: 1.7rem 2rem;
-            border-radius: 16px;
+            border-radius: 18px;
             border: 1.5px solid {border_col};
             border-left: 7px solid {accent};
-            margin-bottom: 1.3rem;
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.14);
+            margin-bottom: 1.35rem;
+            box-shadow: 0 10px 28px rgba(109, 40, 217, 0.12);
             transition: all 0.3s ease;
         }}
         .hero-box:hover {{
-            border-color: {accent};
-            box-shadow: 0 12px 28px rgba(5, 150, 105, 0.24);
+            border-color: {accent_2};
+            box-shadow: 0 14px 32px rgba(219, 39, 119, 0.2);
         }}
         .hero-tag {{
             display: inline-block;
-            background: linear-gradient(90deg, #059669, #D97706);
+            background: linear-gradient(90deg, #6D28D9, #DB2777);
             color: #FFFFFF !important;
             font-size: 0.74rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            padding: 4px 12px;
+            padding: 4px 14px;
             border-radius: 999px;
             margin-bottom: 0.5rem;
         }}
@@ -569,63 +573,103 @@ def apply_safe_theme():
             margin: 0.4rem 0 0 0;
         }}
 
-        /* Interactive KPI Cards */
+        /* Top 4 Self-Explanatory KPI Highlight Cards */
         .kpi-card {{
             background: {bg_card};
             border: 1.5px solid {border_col};
-            border-top: 4px solid {accent};
-            border-radius: 14px;
+            border-top: 5px solid {accent};
+            border-radius: 16px;
             padding: 1.15rem 1.2rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px rgba(109, 40, 217, 0.07);
+            transition: all 0.28s ease;
             cursor: pointer;
-            min-height: 126px;
+            height: 100%;
+            min-height: 185px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }}
         .kpi-card:hover {{
             transform: translateY(-4px);
             border-color: {accent_2};
             background-color: {soft_tint};
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.2);
+            box-shadow: 0 12px 26px rgba(219, 39, 119, 0.2);
         }}
-        .kpi-label {{
-            font-size: 0.78rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: {text_sub} !important;
-            margin-bottom: 0.35rem;
-        }}
-        .kpi-value {{
-            font-size: 1.48rem;
-            font-weight: 900;
-            color: {text_bright} !important;
-        }}
-        .kpi-hint {{
-            font-size: 0.76rem;
-            color: {accent_2} !important;
-            margin-top: 0.4rem;
-            font-weight: 700;
-        }}
-        .kpi-detail {{
-            max-height: 0;
-            opacity: 0;
-            overflow: hidden;
-            transition: all 0.28s ease;
-            font-size: 0.82rem;
-            color: {text_bright} !important;
+        .kpi-badge {{
+            display: inline-block;
             background: {soft_tint};
             border: 1px solid {accent};
-            border-radius: 8px;
-            padding: 0 0.6rem;
-            font-weight: 600;
+            color: {accent} !important;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 0.4rem;
+            width: fit-content;
         }}
-        .kpi-card:hover .kpi-detail {{
-            max-height: 95px;
-            opacity: 1;
-            padding: 0.45rem 0.65rem;
-            margin-top: 0.5rem;
+        .kpi-label {{
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: {text_bright} !important;
+            margin-bottom: 0.25rem;
         }}
-        .kpi-card:hover .kpi-hint {{
-            display: none;
+        .kpi-value {{
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: {accent} !important;
+            margin: 0.15rem 0 0.35rem 0;
+        }}
+        .kpi-meaning {{
+            font-size: 0.78rem;
+            color: {text_sub} !important;
+            border-top: 1px dashed {border_col};
+            padding-top: 0.45rem;
+            line-height: 1.42;
+        }}
+
+        /* Empty Workspace Onboarding Card (Before Excel Upload) */
+        .upload-prompt-box {{
+            background: {bg_card};
+            border: 2px dashed {accent};
+            border-radius: 20px;
+            padding: 2.6rem 2rem;
+            text-align: center;
+            margin: 1rem 0 1.5rem 0;
+            box-shadow: 0 10px 30px rgba(109, 40, 217, 0.08);
+        }}
+        .upload-prompt-icon {{
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }}
+        .upload-prompt-title {{
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: {text_bright} !important;
+            margin-bottom: 0.4rem;
+        }}
+        .upload-prompt-sub {{
+            font-size: 0.96rem;
+            color: {text_sub} !important;
+            max-width: 640px;
+            margin: 0 auto 1rem auto;
+            line-height: 1.55;
+        }}
+        .upload-step-row {{
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+        }}
+        .upload-step-pill {{
+            background: {soft_tint};
+            border: 1px solid {accent};
+            color: {accent} !important;
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 6px 14px;
+            border-radius: 999px;
         }}
 
         /* Self-Explanatory Simulator 4-Card System */
@@ -635,7 +679,7 @@ def apply_safe_theme():
             border-top: 5px solid {accent};
             border-radius: 15px;
             padding: 1.1rem 1.15rem;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 6px 16px rgba(109, 40, 217, 0.07);
             transition: all 0.28s ease;
             height: 100%;
             min-height: 205px;
@@ -647,7 +691,7 @@ def apply_safe_theme():
             transform: translateY(-4px);
             border-color: {accent_2};
             background: {soft_tint};
-            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.22);
+            box-shadow: 0 12px 26px rgba(219, 39, 119, 0.22);
         }}
         .sim-step-badge {{
             display: inline-block;
@@ -720,10 +764,10 @@ def apply_safe_theme():
             margin-bottom: 1rem;
             box-shadow: 0 4px 14px rgba(0,0,0,0.06);
         }}
-        .swot-card-s {{ border-left: 6px solid #10B981; }}
+        .swot-card-s {{ border-left: 6px solid #0D9488; }}
         .swot-card-w {{ border-left: 6px solid #F59E0B; }}
-        .swot-card-o {{ border-left: 6px solid #0EA5E9; }}
-        .swot-card-t {{ border-left: 6px solid #E11D48; }}
+        .swot-card-o {{ border-left: 6px solid #6D28D9; }}
+        .swot-card-t {{ border-left: 6px solid #DB2777; }}
         .swot-title {{
             font-size: 1.12rem;
             font-weight: 900;
@@ -743,16 +787,16 @@ def apply_safe_theme():
             line-height: 1.48;
         }}
 
-        /* Primary Gradient Buttons */
+        /* Primary Gradient Buttons (Royal Plum -> Rose-Gold) */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
-            background: linear-gradient(135deg, #059669 0%, #D97706 100%) !important;
+            background: linear-gradient(135deg, #6D28D9 0%, #DB2777 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 8px !important;
             font-weight: 700 !important;
             font-size: 0.95rem !important;
             padding: 0.6rem 1.2rem !important;
-            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25) !important;
+            box-shadow: 0 4px 14px rgba(109, 40, 217, 0.25) !important;
         }}
         .stButton > button p, .stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
             color: #FFFFFF !important;
@@ -859,7 +903,7 @@ if not st.session_state.authenticated:
 
 
 # --- 6. DATA HELPERS ---
-def load_sample_data():
+def get_sample_template_df():
     return pd.DataFrame(
         {
             "Competitor_Name": ["My_Brand", "Competitor_A", "Competitor_B", "Competitor_C", "Competitor_D"],
@@ -898,9 +942,9 @@ def detect_dataset_profile(df: pd.DataFrame) -> str:
 
 def style_chart(fig):
     is_dark = st.session_state.theme_mode == "Dark"
-    bg = "#1B242A" if is_dark else "#FFFFFF"
-    fg = "#F8FAFC" if is_dark else "#111827"
-    grid = "#2B373F" if is_dark else "#E5E7EB"
+    bg = "#1A1728" if is_dark else "#FFFFFF"
+    fg = "#F8F7FC" if is_dark else "#181429"
+    grid = "#2B2642" if is_dark else "#EDE9FE"
     fig.update_layout(
         plot_bgcolor=bg,
         paper_bgcolor=bg,
@@ -914,16 +958,45 @@ def style_chart(fig):
     return fig
 
 
-def build_kpis(df: pd.DataFrame, file_label: str) -> list:
+def build_kpis(df: pd.DataFrame | None, file_label: str) -> list:
+    if df is None or df.empty:
+        return [
+            {
+                "badge": "1 • Dataset Volume",
+                "label": "Total Records Analyzed",
+                "value": "Awaiting File",
+                "meaning": "<b>What this shows:</b> Counts the total rows & columns from your uploaded Excel/CSV file once imported.",
+            },
+            {
+                "badge": "2 • Price Benchmark",
+                "label": "Market Average Price",
+                "value": "Awaiting File",
+                "meaning": "<b>What this shows:</b> Calculates the average market price across all competitors/products in your dataset.",
+            },
+            {
+                "badge": "3 • Quality Score",
+                "label": "Customer Satisfaction",
+                "value": "Awaiting File",
+                "meaning": "<b>What this shows:</b> Measures overall customer rating & product quality score (out of 5.0) across brands.",
+            },
+            {
+                "badge": "4 • Top Performer",
+                "label": "Market Leader",
+                "value": "Awaiting File",
+                "meaning": "<b>What this shows:</b> Identifies the #1 brand or segment leading the market in sales volume or market share.",
+            },
+        ]
+
     num_cols = df.select_dtypes(include="number").columns.tolist()
     cat_cols = df.select_dtypes(exclude="number").columns.tolist()
     total_rows = len(df)
 
     kpis = [
         {
+            "badge": "1 • Dataset Volume",
             "label": "Total Records Analyzed",
-            "value": f"{total_rows:,}",
-            "detail": f"Source: {file_label} | {len(df.columns)} columns ({len(num_cols)} numeric).",
+            "value": f"{total_rows:,} Rows",
+            "meaning": f"<b>What this shows:</b> Total rows loaded from <b>{file_label}</b> across <b>{len(df.columns)} columns</b>.",
         }
     ]
 
@@ -931,17 +1004,19 @@ def build_kpis(df: pd.DataFrame, file_label: str) -> list:
     if p_col:
         kpis.append(
             {
+                "badge": "2 • Price Benchmark",
                 "label": f"Average {p_col}",
                 "value": f"PKR {df[p_col].mean():,.0f}",
-                "detail": f"Min: PKR {df[p_col].min():,.0f} | Max: PKR {df[p_col].max():,.0f} | Total: PKR {df[p_col].sum():,.0f}",
+                "meaning": f"<b>What this shows:</b> Mean {p_col} across your data (Range: <b>PKR {df[p_col].min():,.0f} – {df[p_col].max():,.0f}</b>).",
             }
         )
     else:
         kpis.append(
             {
+                "badge": "2 • Data Health",
                 "label": "Data Completeness",
                 "value": f"{(1 - df.isna().mean().mean()) * 100:.1f}%",
-                "detail": f"Verified across {total_rows:,} rows.",
+                "meaning": f"<b>What this shows:</b> Percentage of clean, non-empty records verified across {total_rows:,} rows.",
             }
         )
 
@@ -949,9 +1024,10 @@ def build_kpis(df: pd.DataFrame, file_label: str) -> list:
     if r_col and any(k in r_col.lower() for k in ["rating", "score", "review", "satisfaction"]):
         kpis.append(
             {
+                "badge": "3 • Quality Score",
                 "label": f"Average {r_col}",
                 "value": f"{df[r_col].mean():.2f} / 5.0",
-                "detail": f"Highest: {df[r_col].max():.2f} | Lowest: {df[r_col].min():.2f}",
+                "meaning": f"<b>What this shows:</b> Average customer satisfaction rating (Peak: <b>{df[r_col].max():.2f}</b> | Low: <b>{df[r_col].min():.2f}</b>).",
             }
         )
     else:
@@ -960,17 +1036,19 @@ def build_kpis(df: pd.DataFrame, file_label: str) -> list:
             sec = others[0]
             kpis.append(
                 {
+                    "badge": "3 • Total Volume",
                     "label": f"Total {sec}",
                     "value": f"{df[sec].sum():,.0f}",
-                    "detail": f"Average: {df[sec].mean():,.2f} | Peak: {df[sec].max():,.2f}",
+                    "meaning": f"<b>What this shows:</b> Cumulative {sec} across all records (Average: <b>{df[sec].mean():,.1f}</b> per row).",
                 }
             )
         else:
             kpis.append(
                 {
-                    "label": "Categories",
+                    "badge": "3 • Segments",
+                    "label": "Distinct Categories",
                     "value": f"{df[cat_cols[0]].nunique():,}" if cat_cols else "0",
-                    "detail": "Distinct groups in dataset.",
+                    "meaning": "<b>What this shows:</b> Number of unique brands or categories identified in your dataset.",
                 }
             )
 
@@ -980,22 +1058,31 @@ def build_kpis(df: pd.DataFrame, file_label: str) -> list:
         leader = df.loc[df[s_col].idxmax()]
         kpis.append(
             {
+                "badge": "4 • Top Performer",
                 "label": "Market Leader",
                 "value": str(leader[n_col]),
-                "detail": f"Leads with {leader[s_col]}% share | {leader.get('Key_Advantage', 'Top rank')}",
+                "meaning": f"<b>What this shows:</b> Leads the market with <b>{leader[s_col]}% share</b> ({leader.get('Key_Advantage', 'Top rank')}).",
             }
         )
     elif n_col and not df[n_col].dropna().empty:
         vc = df[n_col].dropna().value_counts()
         kpis.append(
             {
-                "label": f"Top {n_col}",
+                "badge": "4 • Top Performer",
+                "label": f"Leading {n_col}",
                 "value": str(vc.index[0])[:20],
-                "detail": f"{vc.iloc[0]:,} records ({(vc.iloc[0]/total_rows)*100:.1f}% share).",
+                "meaning": f"<b>What this shows:</b> Top-ranked segment with <b>{vc.iloc[0]:,} records</b> (<b>{(vc.iloc[0]/total_rows)*100:.1f}%</b> share).",
             }
         )
     else:
-        kpis.append({"label": "Columns", "value": str(len(df.columns)), "detail": "Active dataset fields."})
+        kpis.append(
+            {
+                "badge": "4 • Structure",
+                "label": "Dataset Columns",
+                "value": f"{len(df.columns)} Fields",
+                "meaning": "<b>What this shows:</b> Total attributes available for competitor benchmarking.",
+            }
+        )
 
     return kpis
 
@@ -1140,18 +1227,22 @@ with st.sidebar:
         """
         <div class="sb-data-header">
             <div class="sb-data-title">📂 Market Data Hub</div>
-            <div class="sb-data-sub">Import CSV or Excel spreadsheets for instant AI benchmarking</div>
+            <div class="sb-data-sub">Upload your Excel (.xlsx) or CSV file to unlock live analytics</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     uploaded_files = st.file_uploader(
-        "Drop CSV or Excel Files Here",
+        "Drop Excel or CSV Files Here",
         type=["csv", "xlsx"],
         accept_multiple_files=True,
         label_visibility="collapsed",
     )
+
+    df = None
+    file_label = "No File Uploaded"
+    status_text = "⏳ Waiting for Excel / CSV File Upload"
 
     if uploaded_files:
         dfs, names = [], []
@@ -1166,21 +1257,13 @@ with st.sidebar:
         if dfs:
             df = pd.concat(dfs, ignore_index=True)
             file_label = f"{len(names)} File(s): {', '.join(names)}"
-            status_text = f"✅ Loaded {len(names)} File(s) • {len(df):,} Rows"
-        else:
-            df = load_sample_data()
-            file_label = "Default Benchmark"
-            status_text = "📊 Active: Default Benchmark Data"
-    else:
-        df = load_sample_data()
-        file_label = "Default Benchmark"
-        status_text = "📊 Active: Default Benchmark Data"
+            status_text = f"✅ Active: {len(names)} File(s) • {len(df):,} Rows"
 
     st.markdown(f'<div class="sb-file-status">{status_text}</div>', unsafe_allow_html=True)
 
     st.download_button(
         label="⬇ Download Sample CSV Template",
-        data=load_sample_data().to_csv(index=False).encode("utf-8"),
+        data=get_sample_template_df().to_csv(index=False).encode("utf-8"),
         file_name="competitor_benchmark_template.csv",
         mime="text/csv",
         use_container_width=True,
@@ -1209,19 +1292,19 @@ with top_right:
 
 
 # --- 9. EXECUTIVE HERO BANNER ---
-profile_name = detect_dataset_profile(df)
+profile_name = detect_dataset_profile(df) if df is not None else "Awaiting Market Dataset Upload"
 st.markdown(
     f"""
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
         <h1 class="hero-heading">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
-        <p class="hero-sub">Self-Explanatory Visual Charts, Detailed SWOT &amp; Strategy Roadmap, and 12-Month AI Future Profit Forecaster</p>
+        <p class="hero-sub">Upload your Excel or CSV market file on the left to generate instant Visual Charts, SWOT Audit &amp; 12-Month Profit Forecast</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# --- 10. HOVER KPI CARDS ---
+# --- 10. TOP 4 SELF-EXPLANATORY KPI HIGHLIGHT CARDS ---
 kpis = build_kpis(df, file_label)
 k_cols = st.columns(4)
 for idx, kpi in enumerate(kpis):
@@ -1229,10 +1312,12 @@ for idx, kpi in enumerate(kpis):
         st.markdown(
             f"""
             <div class="kpi-card">
-                <div class="kpi-label">{kpi['label']}</div>
-                <div class="kpi-value">{kpi['value']}</div>
-                <div class="kpi-hint">Hover cursor for full details</div>
-                <div class="kpi-detail">{kpi['detail']}</div>
+                <div>
+                    <div class="kpi-badge">{kpi['badge']}</div>
+                    <div class="kpi-label">{kpi['label']}</div>
+                    <div class="kpi-value">{kpi['value']}</div>
+                </div>
+                <div class="kpi-meaning">{kpi['meaning']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1240,7 +1325,29 @@ for idx, kpi in enumerate(kpis):
 
 st.divider()
 
-# --- 11. MAIN TABS ---
+# --- 11. IF NO FILE UPLOADED YET: SHOW CLEAN ONBOARDING STATE ---
+if df is None or df.empty:
+    st.markdown(
+        """
+        <div class="upload-prompt-box">
+            <div class="upload-prompt-icon">📂✨</div>
+            <div class="upload-prompt-title">Ready for Your Market Data — Upload an Excel or CSV File</div>
+            <div class="upload-prompt-sub">
+                No pre-loaded numbers are shown until you import your own file. Use the <b>Market Data Hub</b> on the left sidebar to upload your <b>.xlsx</b> or <b>.csv</b> spreadsheet, and all 3 intelligence modules will activate automatically.
+            </div>
+            <div class="upload-step-row">
+                <div class="upload-step-pill">1. Click "Browse files" on Left Sidebar</div>
+                <div class="upload-step-pill">2. Select Your Excel (.xlsx) or CSV File</div>
+                <div class="upload-step-pill">3. Explore Charts, SWOT &amp; 12-Mo Forecast</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.stop()
+
+
+# --- 12. MAIN TABS (POPULATED DYNAMICALLY FROM UPLOADED EXCEL/CSV) ---
 tab1, tab2, tab3 = st.tabs(
     [
         "📊 Self-Explanatory Visual Analytics",
@@ -1284,7 +1391,7 @@ with tab1:
             else None
         )
 
-    palette = ["#059669", "#D97706", "#E11D48", "#0D9488", "#8B5CF6", "#EA580C", "#10B981"]
+    palette = ["#6D28D9", "#DB2777", "#0D9488", "#D97706", "#8B5CF6", "#EC4899", "#14B8A6"]
 
     if selected_cat and num_cols:
         agg_spec = {}
@@ -1312,7 +1419,7 @@ with tab1:
                 fig1.add_hline(
                     y=avg_p,
                     line_dash="dash",
-                    line_color="#E11D48",
+                    line_color="#DB2777",
                     annotation_text=f"Market Average: PKR {avg_p:,.0f}",
                     annotation_position="top right",
                 )
@@ -1324,7 +1431,7 @@ with tab1:
                     f"""
                     <div class="chart-explain-box">
                         <div class="chart-explain-title">📖 How to Read This Chart</div>
-                        Compares each competitor's price against the dashed red <b>Market Average line (PKR {avg_p:,.0f})</b>.<br>
+                        Compares each competitor's price against the dashed rose <b>Market Average line (PKR {avg_p:,.0f})</b>.<br>
                         <b>Key Finding:</b> <b>{p_df.iloc[0][selected_cat]}</b> is the most expensive (<b>PKR {p_df.iloc[0][price_col]:,.0f}</b>), while <b>{p_df.iloc[-1][selected_cat]}</b> is the cheapest (<b>PKR {p_df.iloc[-1][price_col]:,.0f}</b>).
                     </div>
                     """,
@@ -1543,7 +1650,6 @@ with tab3:
     base_p = float(df[p_sim].mean()) if p_sim else 4500.0
     base_v = float(df[v_sim].mean()) if (v_sim and v_sim != p_sim) else 1850.0
 
-    # 4 SIMPLE BUSINESS CONTROLS
     ctrl1, ctrl2, ctrl3, ctrl4 = st.columns(4)
     with ctrl1:
         if cat_sim and not df[cat_sim].dropna().empty:
@@ -1566,7 +1672,6 @@ with tab3:
     with ctrl4:
         rival_chg = st.slider("4. Competitor Price Move (%)", -20, 15, 0, 1)
 
-    # Econometric & Future Compounding Engine
     unit_cost = base_p * 0.50
     fixed_overhead = 450000.0
 
@@ -1589,7 +1694,6 @@ with tab3:
     prof_d = ((new_profit - old_profit) / abs(old_profit) * 100) if old_profit else 0.0
     vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0.0
 
-    # Advanced 12-Month (1-Year) Future Forecast (Expected, Bullish & Status-Quo)
     months_12 = ["Now", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"]
     monthly_growth = 0.016 + (promo_boost - 5) * 0.0022 - max(0, p_chg) * 0.0005
     monthly_growth = max(-0.015, min(0.055, monthly_growth))
@@ -1603,7 +1707,6 @@ with tab3:
     total_12m_profit = sum(expected_profit_12m[1:])
     month12_profit = expected_profit_12m[-1]
 
-    # --- 4 CRYSTAL-CLEAR, SELF-EXPLANATORY RESULT CARDS ---
     c1, c2, c3, c4 = st.columns(4)
     cards_4 = [
         {
@@ -1655,7 +1758,6 @@ with tab3:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # --- 2 CLEAN, ZERO-OVERLAP GRAPHS WITH FULL EXPLANATIONS ---
     g_left, g_right = st.columns(2)
 
     with g_left:
@@ -1675,7 +1777,7 @@ with tab3:
             barmode="group",
             text="PKR",
             title=f"1. Before vs. After Financial Impact ({target_b})",
-            color_discrete_map={"Before (Current)": "#9CA3AF", "After (Your Plan)": "#059669"},
+            color_discrete_map={"Before (Current)": "#A78BFA", "After (Your Plan)": "#6D28D9"},
         )
         fig_ba.update_traces(texttemplate="PKR %{text:,.0f}", textposition="outside", cliponaxis=False)
         fig_ba.update_yaxes(range=[min(0, comp_df["PKR"].min() * 1.15), max_b * 1.25], title="Amount in PKR")
@@ -1686,7 +1788,7 @@ with tab3:
             f"""
             <div class="chart-explain-box">
                 <div class="chart-explain-title">📖 What Graph 1 Explains</div>
-                Compares <b>Before (Grey)</b> vs. <b>After Your Plan (Emerald Green)</b>.<br>
+                Compares <b>Before (Soft Lavender)</b> vs. <b>After Your Plan (Royal Plum)</b>.<br>
                 <b>Summary:</b> Monthly revenue moves from <b>PKR {old_rev:,.0f}</b> to <b>PKR {new_rev:,.0f}</b>, while monthly net profit changes from <b>PKR {old_profit:,.0f}</b> to <b>PKR {new_profit:,.0f}</b> (<b>{prof_d:+.1f}%</b>).
             </div>
             """,
@@ -1701,7 +1803,7 @@ with tab3:
                 y=bullish_profit_12m,
                 mode="lines",
                 name="Best-Case Growth",
-                line=dict(color="#D97706", width=2.5, dash="dash"),
+                line=dict(color="#DB2777", width=2.5, dash="dash"),
             )
         )
         fig_fut.add_trace(
@@ -1711,9 +1813,9 @@ with tab3:
                 mode="lines+markers",
                 name="Your Plan (Expected)",
                 fill="tozeroy",
-                fillcolor="rgba(16, 185, 129, 0.16)",
-                line=dict(color="#059669", width=3.8),
-                marker=dict(size=8, color="#059669"),
+                fillcolor="rgba(109, 40, 217, 0.14)",
+                line=dict(color="#6D28D9", width=3.8),
+                marker=dict(size=8, color="#6D28D9"),
             )
         )
         fig_fut.add_trace(
@@ -1722,7 +1824,7 @@ with tab3:
                 y=baseline_profit_12m,
                 mode="lines",
                 name="No-Change Baseline",
-                line=dict(color="#9CA3AF", width=2.2, dash="dot"),
+                line=dict(color="#0D9488", width=2.2, dash="dot"),
             )
         )
         max_f = max(max(bullish_profit_12m), max(baseline_profit_12m), 1.0)
@@ -1738,15 +1840,14 @@ with tab3:
             <div class="chart-explain-box">
                 <div class="chart-explain-title">🔮 What Graph 2 Explains (1-Year Future Outlook)</div>
                 Projects your monthly net profit over the next <b>12 months</b> across 3 scenarios:<br>
-                • <b>Green Line (Your Plan):</b> Grows from <b>PKR {new_profit:,.0f}/mo</b> today to <b>PKR {month12_profit:,.0f}/mo</b> in Month 12 (Total 1-Year Profit: <b>PKR {total_12m_profit:,.0f}</b>).<br>
-                • <b>Gold Dashed Line (Best-Case):</b> Reaches <b>PKR {bullish_profit_12m[-1]:,.0f}/mo</b> if market demand accelerates.<br>
-                • <b>Grey Dotted Line (No Change):</b> Stays flat around <b>PKR {baseline_profit_12m[-1]:,.0f}/mo</b> if no action is taken.
+                • <b>Royal Plum Line (Your Plan):</b> Grows from <b>PKR {new_profit:,.0f}/mo</b> today to <b>PKR {month12_profit:,.0f}/mo</b> in Month 12 (Total 1-Year Profit: <b>PKR {total_12m_profit:,.0f}</b>).<br>
+                • <b>Rose-Gold Dashed Line (Best-Case):</b> Reaches <b>PKR {bullish_profit_12m[-1]:,.0f}/mo</b> if market demand accelerates.<br>
+                • <b>Teal Dotted Line (No Change):</b> Stays flat around <b>PKR {baseline_profit_12m[-1]:,.0f}/mo</b> if no action is taken.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # CLEAR 12-MONTH MILESTONE TABLE
     milestone_idx = [0, 1, 3, 6, 9, 12]
     fut_table = pd.DataFrame(
         {
