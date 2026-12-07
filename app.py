@@ -163,49 +163,56 @@ if "theme_mode" not in st.session_state:
     st.session_state.theme_mode = "Light"
 
 
-# --- 4. HIGH-CLARITY LIGHT/DARK THEME & GOOGLE-STYLE AUTH STYLING ---
+# --- 4. ATTRACTIVE EMERALD, AMBER-GOLD & CORAL THEME (CRYSTAL CLEAR LIGHT & DARK) ---
 def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
     if is_dark:
-        bg_main = "#0B1120"
-        bg_card = "#111827"
-        bg_sidebar = "#0F172A"
-        text_bright = "#FFFFFF"
-        text_sub = "#E2E8F0"
-        border_col = "#334155"
-        soft_tint = "#1E1B4B"
-        accent = "#6366F1"
-        accent_2 = "#EC4899"
-        hero_bg = "linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)"
-        glass_bg = "linear-gradient(145deg, #1E293B, #0F172A)"
-        glass_border = "rgba(255, 255, 255, 0.22)"
+        # Warm Charcoal + Emerald + Amber Gold (No harsh black or blue!)
+        bg_main = "#13191D"
+        bg_card = "#1B242A"
+        bg_sidebar = "#171F24"
+        input_bg = "#232E35"
+        text_bright = "#F8FAFC"
+        text_sub = "#CBD5E1"
+        border_col = "#31414B"
+        soft_tint = "#1E2D2B"
+        accent = "#10B981"       # Vibrant Emerald
+        accent_2 = "#F59E0B"     # Warm Amber Gold
+        hero_bg = "linear-gradient(135deg, #13382E 0%, #1F2933 55%, #3B2814 100%)"
+        glass_bg = "linear-gradient(145deg, #232E35, #171F24)"
+        glass_border = "rgba(16, 185, 129, 0.45)"
         knob_pos = "translateX(84px)"
-        knob_bg = "#334155"
+        knob_bg = "#10B981"
         left_op = "1"
         right_op = "0"
+        sb_card_bg = "linear-gradient(145deg, #1E282F, #171F24)"
+        sb_hover_bg = "linear-gradient(145deg, #163A32, #232E35)"
     else:
-        bg_main = "#F8FAFC"
+        # Crisp Warm Ivory + Forest Emerald + Amber Gold
+        bg_main = "#F6F8F7"
         bg_card = "#FFFFFF"
-        bg_sidebar = "#FFFFFF"
-        text_bright = "#0F172A"
-        text_sub = "#334155"
-        border_col = "#CBD5E1"
-        soft_tint = "#EEF2FF"
-        accent = "#0F766E"
-        accent_2 = "#1D4ED8"
-        hero_bg = "linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%)"
-        glass_bg = "linear-gradient(145deg, #E2E8F0, #CBD5E1)"
+        bg_sidebar = "#EEF3F1"
+        input_bg = "#FFFFFF"
+        text_bright = "#111827"
+        text_sub = "#374151"
+        border_col = "#CBD5D1"
+        soft_tint = "#ECFDF5"
+        accent = "#059669"       # Rich Forest Emerald
+        accent_2 = "#D97706"     # Warm Amber Gold
+        hero_bg = "linear-gradient(135deg, #ECFDF5 0%, #FEF3C7 100%)"
+        glass_bg = "linear-gradient(145deg, #E2E8E5, #CBD5D1)"
         glass_border = "#FFFFFF"
         knob_pos = "translateX(0px)"
         knob_bg = "#FFFFFF"
         left_op = "0"
         right_op = "1"
+        sb_card_bg = "linear-gradient(145deg, #FFFFFF, #F3F7F5)"
+        sb_hover_bg = "linear-gradient(145deg, #ECFDF5, #FEF3C7)"
 
     st.markdown(
         f"""
         <style>
-        /* Ensure Streamlit top bar never clips title banner */
         .block-container {{
             padding-top: 3.6rem !important;
         }}
@@ -222,41 +229,207 @@ def apply_safe_theme():
         section[data-testid="stSidebar"] label,
         section[data-testid="stSidebar"] h1,
         section[data-testid="stSidebar"] h2,
-        section[data-testid="stSidebar"] h3 {{
+        section[data-testid="stSidebar"] h3,
+        section[data-testid="stSidebar"] small {{
             color: {text_bright} !important;
         }}
         .stMarkdown p, .stMarkdown li, .stMarkdown h1, .stMarkdown h2, .stMarkdown h3, .stMarkdown h4,
-        label[data-testid="stWidgetLabel"] p, div[data-testid="stCaptionContainer"] p,
-        div[data-testid="stMetricValue"], div[data-testid="stMetricLabel"] {{
+        label[data-testid="stWidgetLabel"] p, div[data-testid="stCaptionContainer"] p {{
             color: {text_bright} !important;
         }}
 
-        /* Stylish Emerald-Teal & Royal Indigo Top Title Banner with Hover Glow Highlight */
+        /* Fix Selectboxes, Inputs & Tabs in Both Light & Dark Modes */
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="input"] > div {{
+            background-color: {input_bg} !important;
+            color: {text_bright} !important;
+            border-color: {border_col} !important;
+        }}
+        div[data-baseweb="select"] span,
+        div[data-baseweb="select"] div,
+        input {{
+            color: {text_bright} !important;
+        }}
+        ul[role="listbox"] {{
+            background-color: {bg_card} !important;
+        }}
+        ul[role="listbox"] li {{
+            color: {text_bright} !important;
+        }}
+        button[data-baseweb="tab"] {{
+            color: {text_sub} !important;
+            font-weight: 700 !important;
+        }}
+        button[data-baseweb="tab"][aria-selected="true"] {{
+            color: {accent} !important;
+            border-bottom-color: {accent} !important;
+        }}
+
+        /* --- SIDEBAR INTERACTIVE CARDS --- */
+        .sb-profile-card {{
+            background: {sb_card_bg};
+            border: 1.5px solid {border_col};
+            border-left: 5px solid {accent};
+            border-radius: 16px;
+            padding: 1rem 1.05rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }}
+        .sb-profile-card:hover {{
+            transform: translateY(-3px);
+            background: {sb_hover_bg};
+            border-color: {accent};
+            box-shadow: 0 12px 24px rgba(16, 185, 129, 0.25);
+        }}
+        .sb-avatar-row {{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }}
+        .sb-avatar {{
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #059669 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 900;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }}
+        .sb-user-name {{
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: {text_bright} !important;
+            margin: 0;
+        }}
+        .sb-user-id {{
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: {text_sub} !important;
+        }}
+        .sb-status-pill {{
+            display: inline-block;
+            margin-top: 0.65rem;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: {accent} !important;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }}
+        .sb-data-header {{
+            background: {sb_card_bg};
+            border: 1.5px solid {border_col};
+            border-top: 4px solid {accent_2};
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.65rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }}
+        .sb-data-header:hover {{
+            transform: translateY(-2px);
+            background: {sb_hover_bg};
+            border-color: {accent_2};
+            box-shadow: 0 10px 22px rgba(217, 119, 6, 0.25);
+        }}
+        .sb-data-title {{
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: {text_bright} !important;
+            margin: 0;
+        }}
+        .sb-data-sub {{
+            font-size: 0.76rem;
+            color: {text_sub} !important;
+            margin-top: 3px;
+        }}
+
+        /* Fix File Uploader visibility in Dark & Light Mode */
+        section[data-testid="stSidebar"] div[data-testid="stFileUploader"] {{
+            background: {bg_card} !important;
+            border: 1.5px dashed {accent} !important;
+            border-radius: 14px;
+            padding: 0.55rem;
+            transition: all 0.3s ease;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stFileUploader"] section {{
+            background-color: {bg_card} !important;
+            color: {text_bright} !important;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stFileUploader"] button {{
+            background: linear-gradient(135deg, #059669 0%, #D97706 100%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stFileUploader"]:hover {{
+            transform: translateY(-2px);
+            border-style: solid !important;
+            border-color: {accent_2} !important;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.25);
+        }}
+        .sb-file-status {{
+            background: {sb_card_bg};
+            border: 1.5px solid {border_col};
+            border-left: 4px solid {accent};
+            border-radius: 12px;
+            padding: 0.72rem 0.9rem;
+            margin-top: 0.55rem;
+            margin-bottom: 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: {text_bright} !important;
+            transition: all 0.28s ease;
+            cursor: pointer;
+        }}
+        .sb-file-status:hover {{
+            transform: translateY(-2px);
+            border-color: {accent};
+            background: {sb_hover_bg};
+        }}
+        section[data-testid="stSidebar"] .stButton > button {{
+            background: linear-gradient(135deg, #374151 0%, #1F2937 100%) !important;
+            border: 1px solid {border_col} !important;
+            transition: all 0.28s ease !important;
+        }}
+        section[data-testid="stSidebar"] .stButton > button:hover {{
+            background: linear-gradient(135deg, #DC2626 0%, #E11D48 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35) !important;
+        }}
+
+        /* Top Login Title Banner (Emerald + Amber Gold) */
         .brand-top-banner {{
-            background: linear-gradient(135deg, #064E3B 0%, #0F766E 48%, #1E3A8A 100%);
+            background: linear-gradient(135deg, #064E3B 0%, #047857 52%, #B45309 100%);
             padding: 1.9rem 2.2rem;
             border-radius: 20px;
-            border: 2px solid rgba(52, 211, 153, 0.35);
-            box-shadow: 0 12px 30px rgba(6, 78, 59, 0.22);
+            border: 2px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 12px 30px rgba(6, 78, 59, 0.25);
             text-align: center;
             margin-top: 0.4rem;
             margin-bottom: 1.5rem;
-            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: all 0.35s ease;
             cursor: pointer;
         }}
         .brand-top-banner:hover {{
             transform: translateY(-4px) scale(1.01);
-            background: linear-gradient(135deg, #047857 0%, #0D9488 50%, #2563EB 100%);
-            border-color: #6EE7B7;
-            box-shadow: 0 20px 44px rgba(13, 148, 136, 0.42), 0 0 24px rgba(110, 231, 183, 0.35);
+            background: linear-gradient(135deg, #047857 0%, #059669 50%, #D97706 100%);
+            border-color: #FDE68A;
+            box-shadow: 0 20px 44px rgba(217, 119, 6, 0.35);
         }}
         .brand-logo-badge {{
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            color: #ECFDF5 !important;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #FEF3C7 !important;
             font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.12em;
@@ -264,39 +437,21 @@ def apply_safe_theme():
             padding: 5px 16px;
             border-radius: 999px;
             margin-bottom: 0.75rem;
-            transition: all 0.3s ease;
-        }}
-        .brand-top-banner:hover .brand-logo-badge {{
-            background: rgba(255, 255, 255, 0.24);
-            border-color: #FDE68A;
-            color: #FEF3C7 !important;
         }}
         .brand-main-title {{
-            background: linear-gradient(90deg, #FFFFFF 0%, #A7F3D0 50%, #FDE68A 100%);
+            background: linear-gradient(90deg, #FFFFFF 0%, #FEF08A 50%, #A7F3D0 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             font-size: 2.25rem;
             font-weight: 900;
             margin: 0;
             line-height: 1.22;
-            letter-spacing: -0.02em;
-            transition: all 0.3s ease;
-        }}
-        .brand-top-banner:hover .brand-main-title {{
-            background: linear-gradient(90deg, #FEF08A 0%, #FFFFFF 50%, #6EE7B7 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -0.01em;
         }}
         .brand-tagline {{
-            color: #D1FAE5 !important;
+            color: #ECFDF5 !important;
             font-size: 0.96rem;
             font-weight: 500;
             margin: 0.55rem 0 0 0;
-            transition: color 0.3s ease;
-        }}
-        .brand-top-banner:hover .brand-tagline {{
-            color: #FFFFFF !important;
         }}
 
         /* Google-Style Clean Auth Card Header */
@@ -309,7 +464,7 @@ def apply_safe_theme():
             font-size: 1.55rem;
             font-weight: 900;
             letter-spacing: 1px;
-            background: linear-gradient(90deg, #0F766E, #2563EB, #10B981);
+            background: linear-gradient(90deg, #059669, #D97706, #E11D48);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 0.2rem;
@@ -317,12 +472,12 @@ def apply_safe_theme():
         .google-head-title {{
             font-size: 1.45rem;
             font-weight: 700;
-            color: #0F172A !important;
+            color: #111827 !important;
             margin: 0;
         }}
         .google-head-sub {{
             font-size: 0.92rem;
-            color: #475569 !important;
+            color: #4B5563 !important;
             margin-top: 0.25rem;
         }}
 
@@ -366,18 +521,16 @@ def apply_safe_theme():
             left: 22px;
             font-size: 1rem;
             font-weight: 700;
-            color: #FFFFFF !important;
+            color: #F8FAFC !important;
             opacity: {left_op};
-            transition: opacity 0.3s ease;
         }}
         .glass-lbl-right {{
             position: absolute;
             right: 22px;
             font-size: 1rem;
             font-weight: 700;
-            color: #0F172A !important;
+            color: #111827 !important;
             opacity: {right_op};
-            transition: opacity 0.3s ease;
         }}
 
         /* Dashboard Hero Header */
@@ -385,19 +538,19 @@ def apply_safe_theme():
             background: {hero_bg};
             padding: 1.7rem 2rem;
             border-radius: 16px;
-            border: 1px solid {border_col};
+            border: 1.5px solid {border_col};
             border-left: 7px solid {accent};
             margin-bottom: 1.3rem;
-            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.12);
+            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.14);
             transition: all 0.3s ease;
         }}
         .hero-box:hover {{
             border-color: {accent};
-            box-shadow: 0 12px 28px rgba(15, 118, 110, 0.22);
+            box-shadow: 0 12px 28px rgba(5, 150, 105, 0.24);
         }}
         .hero-tag {{
             display: inline-block;
-            background: {accent};
+            background: linear-gradient(90deg, #059669, #D97706);
             color: #FFFFFF !important;
             font-size: 0.74rem;
             font-weight: 800;
@@ -421,23 +574,23 @@ def apply_safe_theme():
             margin: 0.4rem 0 0 0;
         }}
 
-        /* Interactive KPI Cards */
+        /* Interactive KPI & Simulator Cards (Zero Truncation) */
         .kpi-card {{
             background: {bg_card};
-            border: 1px solid {border_col};
+            border: 1.5px solid {border_col};
             border-top: 4px solid {accent};
             border-radius: 14px;
-            padding: 1.15rem 1.25rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1.15rem 1.2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
             transition: all 0.25s ease;
             cursor: pointer;
-            min-height: 125px;
+            min-height: 126px;
         }}
         .kpi-card:hover {{
             transform: translateY(-4px);
-            border-color: {accent};
+            border-color: {accent_2};
             background-color: {soft_tint};
-            box-shadow: 0 10px 24px rgba(15, 118, 110, 0.18);
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.2);
         }}
         .kpi-label {{
             font-size: 0.78rem;
@@ -447,13 +600,20 @@ def apply_safe_theme():
             margin-bottom: 0.35rem;
         }}
         .kpi-value {{
-            font-size: 1.6rem;
-            font-weight: 800;
+            font-size: 1.52rem;
+            font-weight: 900;
             color: {text_bright} !important;
+            word-break: break-word;
+        }}
+        .kpi-delta {{
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: {accent} !important;
+            margin-top: 0.3rem;
         }}
         .kpi-hint {{
             font-size: 0.76rem;
-            color: {accent} !important;
+            color: {accent_2} !important;
             margin-top: 0.4rem;
             font-weight: 700;
         }}
@@ -480,29 +640,70 @@ def apply_safe_theme():
             display: none;
         }}
 
-        /* Chart Takeaway Box */
-        .chart-note {{
-            background-color: {soft_tint};
-            border-left: 4px solid {accent};
-            padding: 0.72rem 1rem;
-            border-radius: 8px;
+        /* Easy-to-Read Chart Explanation Box */
+        .chart-explain-box {{
+            background-color: {bg_card};
+            border: 1px solid {border_col};
+            border-left: 5px solid {accent};
+            padding: 0.85rem 1.05rem;
+            border-radius: 10px;
             font-size: 0.88rem;
             color: {text_bright} !important;
-            margin-top: -0.35rem;
-            margin-bottom: 1.3rem;
-            font-weight: 600;
+            margin-top: -0.25rem;
+            margin-bottom: 1.4rem;
+            line-height: 1.5;
+        }}
+        .chart-explain-title {{
+            color: {accent} !important;
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
         }}
 
-        /* Primary Gradient Buttons */
+        /* SWOT Cards */
+        .swot-card {{
+            background: {bg_card};
+            border: 1.5px solid {border_col};
+            border-radius: 14px;
+            padding: 1.2rem 1.35rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        }}
+        .swot-card-s {{ border-left: 6px solid #10B981; }}
+        .swot-card-w {{ border-left: 6px solid #F59E0B; }}
+        .swot-card-o {{ border-left: 6px solid #0EA5E9; }}
+        .swot-card-t {{ border-left: 6px solid #E11D48; }}
+        .swot-title {{
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: {text_bright} !important;
+            margin-bottom: 0.25rem;
+        }}
+        .swot-sub {{
+            font-size: 0.82rem;
+            color: {text_sub} !important;
+            margin-bottom: 0.75rem;
+            font-style: italic;
+        }}
+        .swot-item {{
+            font-size: 0.9rem;
+            color: {text_bright} !important;
+            margin-bottom: 0.55rem;
+            line-height: 1.48;
+        }}
+
+        /* Primary Gradient Buttons (Emerald -> Amber Gold) */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
-            background: linear-gradient(135deg, #0F766E 0%, #1D4ED8 100%) !important;
+            background: linear-gradient(135deg, #059669 0%, #D97706 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 8px !important;
-            font-weight: 600 !important;
-            font-size: 0.96rem !important;
+            font-weight: 700 !important;
+            font-size: 0.95rem !important;
             padding: 0.6rem 1.2rem !important;
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25) !important;
         }}
         .stButton > button p, .stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
             color: #FFFFFF !important;
@@ -519,7 +720,6 @@ knob_icon = apply_safe_theme()
 
 # --- 5. GOOGLE-STYLE SIGN IN & ONE-TIME ACCOUNT CREATION PORTAL ---
 def render_login():
-    # Suppress browser saved-address/email autofill dropdowns cleanly
     components.html(
         """
         <script>
@@ -536,7 +736,6 @@ def render_login():
         height=0,
     )
 
-    # Stylish Full-Width Top Title Banner with Hover Highlight
     _, banner_col, _ = st.columns([0.45, 2.3, 0.45])
     with banner_col:
         st.markdown(
@@ -544,13 +743,12 @@ def render_login():
             <div class="brand-top-banner">
                 <div class="brand-logo-badge">✦ STRATEX AI • FMS ENTERPRISE SUITE</div>
                 <h1 class="brand-main-title">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
-                <p class="brand-tagline">Strategic Market Benchmarking • Automated SWOT Intelligence • Econometric Profit Simulator</p>
+                <p class="brand-tagline">Strategic Market Benchmarking • Automated SWOT Intelligence • 6-Month Future Profit Forecaster</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # Centered Google-Style Authentication Box
     _, auth_col, _ = st.columns([1.05, 1.3, 1.05])
     with auth_col:
         tab_signin, tab_register = st.tabs(["Sign in", "Create account"])
@@ -567,15 +765,8 @@ def render_login():
                     """,
                     unsafe_allow_html=True,
                 )
-                u_in = st.text_input(
-                    "Email or Username",
-                    placeholder="Enter your email or username",
-                )
-                p_in = st.text_input(
-                    "Password",
-                    type="password",
-                    placeholder="Enter your password",
-                )
+                u_in = st.text_input("Email or Username", placeholder="Enter your email or username")
+                p_in = st.text_input("Password", type="password", placeholder="Enter your password")
                 if st.form_submit_button("Sign in →", use_container_width=True):
                     ok, dname = verify_user(u_in, p_in)
                     if ok:
@@ -598,20 +789,9 @@ def render_login():
                     """,
                     unsafe_allow_html=True,
                 )
-                new_u = st.text_input(
-                    "Email or Username",
-                    placeholder="Enter your email or username",
-                )
-                new_p = st.text_input(
-                    "Create Password",
-                    type="password",
-                    placeholder="Create your password",
-                )
-                conf_p = st.text_input(
-                    "Confirm Password",
-                    type="password",
-                    placeholder="Confirm your password",
-                )
+                new_u = st.text_input("Email or Username", placeholder="Enter your email or username")
+                new_p = st.text_input("Create Password", type="password", placeholder="Create your password")
+                conf_p = st.text_input("Confirm Password", type="password", placeholder="Confirm your password")
 
                 if st.form_submit_button("Create Account & Sign in →", use_container_width=True):
                     ok, msg, dname = register_user(new_u, new_p, conf_p)
@@ -669,9 +849,9 @@ def detect_dataset_profile(df: pd.DataFrame) -> str:
 
 def style_chart(fig):
     is_dark = st.session_state.theme_mode == "Dark"
-    bg = "#111827" if is_dark else "#FFFFFF"
-    fg = "#FFFFFF" if is_dark else "#0F172A"
-    grid = "#1E293B" if is_dark else "#E2E8F0"
+    bg = "#1B242A" if is_dark else "#FFFFFF"
+    fg = "#F8FAFC" if is_dark else "#111827"
+    grid = "#2B373F" if is_dark else "#E5E7EB"
     fig.update_layout(
         plot_bgcolor=bg,
         paper_bgcolor=bg,
@@ -680,7 +860,7 @@ def style_chart(fig):
         xaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         yaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         legend=dict(font=dict(color=fg)),
-        margin=dict(t=60, b=35, l=30, r=30),
+        margin=dict(t=65, b=35, l=35, r=35),
     )
     return fig
 
@@ -771,67 +951,101 @@ def build_kpis(df: pd.DataFrame, file_label: str) -> list:
     return kpis
 
 
-def generate_swot(df: pd.DataFrame) -> dict:
+def generate_detailed_swot(df: pd.DataFrame) -> dict:
     total_rows = len(df)
     cat_col = find_column(df, ["competitor", "brand", "product", "category", "territory", "name"], numeric_only=False)
     p_col = find_column(df, ["price", "salesamount", "revenue", "amount", "sales", "cost"], numeric_only=True)
     r_col = find_column(df, ["rating", "score", "review", "satisfaction"], numeric_only=True)
+    v_col = find_column(df, ["monthly_sales", "sales", "quantity", "volume", "units"], numeric_only=True)
+    s_col = find_column(df, ["market_share", "share"], numeric_only=True)
 
     if cat_col and p_col:
-        grouped = df.groupby(cat_col)[p_col].agg(["mean", "sum", "count"]).reset_index().sort_values("sum", ascending=False)
-        top_p = grouped.iloc[0]
-        bot_p = grouped.iloc[-1]
-        hi_avg = grouped.loc[grouped["mean"].idxmax()]
-        lo_avg = grouped.loc[grouped["mean"].idxmin()]
-
-        avg_all = df[p_col].mean()
-        med_all = df[p_col].median()
-        sum_all = df[p_col].sum()
-        top_share = (top_p["sum"] / sum_all * 100) if sum_all else 0
-        top2_share = (grouped.head(2)["sum"].sum() / sum_all * 100) if sum_all else 0
-        spread = hi_avg["mean"] - lo_avg["mean"]
-
-        r_note = ""
+        agg_dict = {p_col: "mean"}
         if r_col and r_col != p_col:
-            r_grp = df.groupby(cat_col)[r_col].mean()
-            r_note = f" Customer satisfaction peaks with **{r_grp.idxmax()}** ({r_grp.max():.2f}/5.0)."
+            agg_dict[r_col] = "mean"
+        if v_col and v_col not in agg_dict:
+            agg_dict[v_col] = "sum"
+        if s_col and s_col not in agg_dict:
+            agg_dict[s_col] = "sum"
+
+        grp = df.groupby(cat_col, as_index=False).agg(agg_dict)
+        avg_price = float(df[p_col].mean())
+        med_price = float(df[p_col].median())
+
+        hi_p = grp.loc[grp[p_col].idxmax()]
+        lo_p = grp.loc[grp[p_col].idxmin()]
+        spread = float(hi_p[p_col] - lo_p[p_col])
+
+        # Volume / Share Leader
+        lead_metric = s_col if s_col else (v_col if v_col else p_col)
+        grp_lead = grp.sort_values(lead_metric, ascending=False)
+        leader = grp_lead.iloc[0]
+        laggard = grp_lead.iloc[-1]
+        tot_lead = float(grp[lead_metric].sum())
+        leader_pct = (float(leader[lead_metric]) / tot_lead * 100) if tot_lead else 0
+        top2_pct = (float(grp_lead.head(2)[lead_metric].sum()) / tot_lead * 100) if tot_lead else 0
+
+        # Rating Leader
+        if r_col and r_col in grp.columns:
+            best_r = grp.loc[grp[r_col].idxmax()]
+            worst_r = grp.loc[grp[r_col].idxmin()]
+            avg_r = float(grp[r_col].mean())
+            r_strength = f"<b>Highest Customer Satisfaction ({best_r[cat_col]}):</b> Achieves a top rating of <b>{best_r[r_col]:.2f}/5.0</b> (above the sector average of {avg_r:.2f}/5.0), proving strong brand trust and repeat customer loyalty."
+            r_weakness = f"<b>Quality Perception Gap ({worst_r[cat_col]}):</b> Holds the lowest satisfaction score at <b>{worst_r[r_col]:.2f}/5.0</b>, signaling product or service experience issues that limit customer retention."
+        else:
+            r_strength = f"<b>Consistent Data Coverage:</b> All <b>{len(grp)}</b> market segments have complete pricing records for accurate side-by-side comparison."
+            r_weakness = "<b>Missing Customer Rating Metric:</b> Adding customer review scores will strengthen brand-equity diagnostics."
+
+        sweet_spot = round((avg_price + float(lo_p[p_col])) / 2, 0)
 
         return {
-            "summary": f"Statistical SWOT Audit of **{total_rows:,} records** across **{grouped[cat_col].nunique()} competitors/segments** (Total {p_col}: **PKR {sum_all:,.0f}** | Mean: **PKR {avg_all:,.2f}**).",
+            "overview": (
+                f"This executive SWOT audit evaluates <b>{total_rows:,} market records</b> across <b>{len(grp)} players/segments</b>. "
+                f"The market average price is <b>PKR {avg_price:,.0f}</b> (Median: <b>PKR {med_price:,.0f}</b>), with <b>{leader[cat_col]}</b> holding the largest market position."
+            ),
             "strengths": [
-                f"**Market Leadership by {top_p[cat_col]}:** Leads with **PKR {top_p['sum']:,.0f}** (**{top_share:.1f}%** of total market volume).",
-                f"**Strong Sector Baseline:** Average {p_col} sits at **PKR {avg_all:,.2f}** (Median: **PKR {med_all:,.2f}**).{r_note}",
-                f"**Multi-Competitor Visibility:** Tracks **{grouped[cat_col].nunique()} distinct players** for accurate benchmarking.",
+                f"<b>Market Share & Volume Dominance ({leader[cat_col]}):</b> Leads the industry with <b>{leader[lead_metric]:,.0f}</b> in {lead_metric} (<b>{leader_pct:.1f}%</b> of total market), giving strong economies of scale and distribution power.",
+                r_strength,
+                f"<b>Healthy Mid-Market Price Anchor (PKR {avg_price:,.0f}):</b> The market sustains a solid average price point of <b>PKR {avg_price:,.0f}</b>, showing customers are willing to pay for reliable value rather than only ultra-cheap options.",
             ],
             "weaknesses": [
-                f"**High Market Concentration:** Top 2 players control **{top2_share:.1f}%** of total {p_col}, leaving tail segments under-monetized.",
-                f"**Lagging Segment ({bot_p[cat_col]}):** Generates only **PKR {bot_p['sum']:,.0f}** (**{(bot_p['sum']/sum_all*100) if sum_all else 0:.1f}%** share).",
-                f"**Wide Price Dispersion:** A **PKR {spread:,.2f}** gap separates **{hi_avg[cat_col]}** (PKR {hi_avg['mean']:,.0f}) from **{lo_avg[cat_col]}** (PKR {lo_avg['mean']:,.0f}).",
+                f"<b>Heavy Top-2 Concentration ({top2_pct:.1f}%):</b> Just two players (<b>{grp_lead.iloc[0][cat_col]}</b> and <b>{grp_lead.iloc[1][cat_col] if len(grp_lead)>1 else leader[cat_col]}</b>) control <b>{top2_pct:.1f}%</b> of total {lead_metric}, leaving smaller segments under-monetized.",
+                r_weakness,
+                f"<b>Wide Price Gap (PKR {spread:,.0f} Spread):</b> A large gap separates premium-priced <b>{hi_p[cat_col]}</b> (PKR {hi_p[p_col]:,.0f}) from budget-priced <b>{lo_p[cat_col]}</b> (PKR {lo_p[p_col]:,.0f}), creating positioning confusion for mid-tier buyers.",
             ],
             "opportunities": [
-                f"**Mid-Market Value Corridor (PKR {lo_avg['mean']:,.0f} – PKR {avg_all:,.0f}):** Capture price-sensitive buyers switching from **{hi_avg[cat_col]}**.",
-                f"**Scale {top_p[cat_col]}'s Winning Strategy:** Replicating top-segment tactics across mid-tier segments can lift volume by **15%–25%**.",
-                f"**Premium Upsell Above Median (PKR {med_all:,.0f}):** Introduce bundled warranties and loyalty tiers for high-ticket customers.",
+                f"<b>Capture the 'Value Sweet Spot' (PKR {sweet_spot:,.0f} – PKR {avg_price:,.0f}):</b> Pricing slightly below the market average (PKR {avg_price:,.0f}) while maintaining high quality can attract price-sensitive buyers switching away from <b>{hi_p[cat_col]}</b>.",
+                f"<b>Replicate {leader[cat_col]}'s Winning Playbook:</b> Expanding proven promotion and delivery advantages into underperforming segments (like <b>{laggard[cat_col]}</b>) can unlock <b>15%–25%</b> incremental sales growth.",
+                f"<b>Premium Bundle Upselling Above PKR {med_price:,.0f}:</b> Introduce extended warranty, priority delivery, or VIP loyalty perks for customers already comfortable paying above the median price (PKR {med_price:,.0f}).",
             ],
             "threats": [
-                f"**Budget Price War from {lo_avg[cat_col]}:** Priced at **PKR {lo_avg['mean']:,.0f}** (**{((avg_all - lo_avg['mean'])/avg_all*100) if avg_all else 0:.1f}%** below market average).",
-                f"**Dependency on {top_p[cat_col]} ({top_share:.1f}%):** Over-reliance on a single segment exposes revenue to competitive disruption.",
-                f"**Margin Pressure at Top Tier:** Offerings above **PKR {hi_avg['mean']:,.0f}** risk churn without superior perceived quality.",
+                f"<b>Aggressive Discounting Threat ({lo_p[cat_col]}):</b> <b>{lo_p[cat_col]}</b> undercuts the market at <b>PKR {lo_p[p_col]:,.0f}</b> (<b>{((avg_price - lo_p[p_col])/avg_price*100) if avg_price else 0:.1f}%</b> below average), risking a margin-eroding price war.",
+                f"<b>Over-Reliance on Top Segment ({leader_pct:.1f}%):</b> High dependence on <b>{leader[cat_col]}</b> exposes overall revenue if rivals launch aggressive seasonal campaigns.",
+                f"<b>Customer Churn at High Price Tiers (> PKR {hi_p[p_col]:,.0f}):</b> Any price hike above <b>PKR {hi_p[p_col]:,.0f}</b> without visible quality upgrades will push buyers toward mid-priced alternatives.",
             ],
-            "actions": [
-                f"**1. Price Calibration (0–30 Days):** Position core SKU near **PKR {avg_all:,.0f}** and validate optimal price in the **What-If Profit Simulator** tab.",
-                f"**2. Defend Leader Share ({top_p[cat_col]}):** Lock in top-tier buyers with retention bundles.",
-                f"**3. Reposition {bot_p[cat_col]} (30–60 Days):** Audit promotional gaps or reallocate budget to top-3 performers.",
+            "recommendations": [
+                {
+                    "horizon": "Immediate (Days 1–30) • Pricing & Margin Optimization",
+                    "action": f"Align core product pricing near the value corridor (<b>PKR {sweet_spot:,.0f} – PKR {avg_price:,.0f}</b>) instead of competing in a destructive price war with <b>{lo_p[cat_col]}</b> (PKR {lo_p[p_col]:,.0f}). Test the exact profit impact in the <b>What-If & Future Predictor</b> tab.",
+                },
+                {
+                    "horizon": "Short-Term (Days 31–60) • Quality & Customer Retention",
+                    "action": f"Benchmark service standards against satisfaction leader <b>{best_r[cat_col] if (r_col and r_col in grp.columns) else leader[cat_col]}</b>. Add value-added bundles (warranty + fast shipping) to justify pricing above PKR {med_price:,.0f} and protect profit margins.",
+                },
+                {
+                    "horizon": "Medium-Term (Days 61–90) • Market Share Expansion",
+                    "action": f"Target <b>{laggard[cat_col]}</b>'s under-served customer base with targeted digital promotions (5%–10% promo budget) to capture an extra <b>3%–5% market share</b> over the next 6 months.",
+                },
             ],
         }
 
     return {
-        "summary": f"Dataset audit of **{total_rows:,} records**.",
-        "strengths": [f"Structured dataset with {total_rows:,} records."],
-        "weaknesses": ["Numeric price/sales column not found."],
-        "opportunities": ["Upload numeric sales/price columns for full modeling."],
+        "overview": f"Audit of <b>{total_rows:,} records</b>.",
+        "strengths": ["Structured dataset loaded."],
+        "weaknesses": ["Numeric columns missing."],
+        "opportunities": ["Upload numeric sales/price columns."],
         "threats": ["Limited quantitative tracking."],
-        "actions": ["1. Upload a CSV/Excel file with numeric columns."],
+        "recommendations": [{"horizon": "Step 1", "action": "Upload a CSV or Excel file with numeric columns."}],
     }
 
 
@@ -846,22 +1060,50 @@ def estimate_empirical_elasticity(df: pd.DataFrame, p_col: str, v_col: str) -> f
     return -1.25
 
 
-# --- 7. SIDEBAR ---
+# --- 7. ATTRACTIVE HOVER-HIGHLIGHT LEFT SIDEBAR ---
 with st.sidebar:
-    st.markdown(f"### 👤 {st.session_state.display_name}")
-    st.caption(f"Signed in as: `{st.session_state.current_user}`")
-    if st.button("Sign out", use_container_width=True):
+    parts = st.session_state.display_name.split()
+    initials = (parts[0][0] + (parts[1][0] if len(parts) > 1 else "")).upper() if parts else "AI"
+
+    st.markdown(
+        f"""
+        <div class="sb-profile-card">
+            <div class="sb-avatar-row">
+                <div class="sb-avatar">{initials}</div>
+                <div>
+                    <div class="sb-user-name">{st.session_state.display_name}</div>
+                    <div class="sb-user-id">{st.session_state.current_user}</div>
+                </div>
+            </div>
+            <div class="sb-status-pill">● Active Intelligence Session</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button("⎋ Sign Out of Workspace", use_container_width=True):
         st.session_state.authenticated = False
         st.session_state.current_user = ""
         st.session_state.display_name = ""
         st.rerun()
 
     st.divider()
-    st.markdown("### 📂 Upload Market Data")
+
+    st.markdown(
+        """
+        <div class="sb-data-header">
+            <div class="sb-data-title">📂 Market Data Hub</div>
+            <div class="sb-data-sub">Import CSV or Excel spreadsheets for instant AI benchmarking</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     uploaded_files = st.file_uploader(
-        "Upload 1 or More CSV / Excel Files",
+        "Drop CSV or Excel Files Here",
         type=["csv", "xlsx"],
         accept_multiple_files=True,
+        label_visibility="collapsed",
     )
 
     if uploaded_files:
@@ -877,17 +1119,20 @@ with st.sidebar:
         if dfs:
             df = pd.concat(dfs, ignore_index=True)
             file_label = f"{len(names)} File(s): {', '.join(names)}"
-            st.success(f"Loaded {len(names)} file(s) ({len(df):,} rows)")
+            status_text = f"✅ Loaded {len(names)} File(s) • {len(df):,} Rows"
         else:
             df = load_sample_data()
             file_label = "Default Benchmark"
+            status_text = "📊 Active: Default Benchmark Data"
     else:
         df = load_sample_data()
         file_label = "Default Benchmark"
-        st.info("Showing Default Benchmark Data")
+        status_text = "📊 Active: Default Benchmark Data"
+
+    st.markdown(f'<div class="sb-file-status">{status_text}</div>', unsafe_allow_html=True)
 
     st.download_button(
-        label="Download Sample Template",
+        label="⬇ Download Sample CSV Template",
         data=load_sample_data().to_csv(index=False).encode("utf-8"),
         file_name="competitor_benchmark_template.csv",
         mime="text/csv",
@@ -923,7 +1168,7 @@ st.markdown(
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
         <h1 class="hero-heading">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
-        <p class="hero-sub">Crystal-Clear Visual Benchmarking, Competitor Duel, Data-Driven SWOT &amp; Econometric Profit Simulator</p>
+        <p class="hero-sub">Self-Explanatory Visual Charts, Detailed SWOT &amp; Strategy Roadmap, and 6-Month Future Profit Predictor</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -951,9 +1196,9 @@ st.divider()
 # --- 11. MAIN TABS ---
 tab1, tab2, tab3 = st.tabs(
     [
-        "📊 Executive Visual Analytics & Duel",
-        "🧠 Comprehensive SWOT Intelligence",
-        "🎛️ Advanced What-If Profit Simulator",
+        "📊 Self-Explanatory Visual Analytics",
+        "🧠 Detailed SWOT & Recommendations",
+        "🔮 What-If & 6-Month Future Predictor",
     ]
 )
 
@@ -979,8 +1224,8 @@ with tab1:
 
     c_h, c_s = st.columns([2.2, 1])
     with c_h:
-        st.subheader(f"4-Angle Visual Intelligence ({profile_name})")
-        st.caption("Clean, zero-overlap charts with exact labels so every insight is effortless to read at a glance.")
+        st.subheader(f"Crystal-Clear Visual Intelligence ({profile_name})")
+        st.caption("Every chart below includes exact values and a plain-English explanation so anyone can understand the market instantly.")
     with c_s:
         selected_cat = (
             st.selectbox(
@@ -992,7 +1237,8 @@ with tab1:
             else None
         )
 
-    palette = ["#0F766E", "#1D4ED8", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#14B8A6"]
+    # Attractive Emerald, Amber Gold, Coral, Teal, Violet palette
+    palette = ["#059669", "#D97706", "#E11D48", "#0D9488", "#8B5CF6", "#EA580C", "#10B981"]
 
     if selected_cat and num_cols:
         agg_spec = {}
@@ -1014,26 +1260,29 @@ with tab1:
                     y=price_col,
                     color=selected_cat,
                     text=price_col,
-                    title=f"1. Competitor Pricing Comparison ({price_col})",
+                    title=f"1. Price Comparison Across Competitors ({price_col})",
                     color_discrete_sequence=palette,
                 )
-                fig1.update_traces(
-                    texttemplate="PKR %{text:,.0f}",
-                    textposition="outside",
-                    cliponaxis=False,
-                )
+                fig1.update_traces(texttemplate="PKR %{text:,.0f}", textposition="outside", cliponaxis=False)
                 fig1.add_hline(
                     y=avg_p,
                     line_dash="dash",
-                    line_color="#EF4444",
-                    annotation_text=f"Market Avg: PKR {avg_p:,.0f}",
+                    line_color="#E11D48",
+                    annotation_text=f"Market Average: PKR {avg_p:,.0f}",
                     annotation_position="top right",
                 )
-                fig1.update_yaxes(range=[0, max_p * 1.18])
+                fig1.update_yaxes(range=[0, max_p * 1.2], title="Price (PKR)")
+                fig1.update_xaxes(title="Competitor / Brand")
                 fig1.update_layout(showlegend=False)
                 st.plotly_chart(style_chart(fig1), use_container_width=True)
                 st.markdown(
-                    f"<div class='chart-note'><b>Pricing Takeaway:</b> <b>{p_df.iloc[0][selected_cat]}</b> has the highest price (PKR {p_df.iloc[0][price_col]:,.0f}), while <b>{p_df.iloc[-1][selected_cat]}</b> is the most affordable (PKR {p_df.iloc[-1][price_col]:,.0f}).</div>",
+                    f"""
+                    <div class="chart-explain-box">
+                        <div class="chart-explain-title">📖 How to Read This Chart</div>
+                        Compares each competitor's price against the dashed red <b>Market Average line (PKR {avg_p:,.0f})</b>.<br>
+                        <b>Key Finding:</b> <b>{p_df.iloc[0][selected_cat]}</b> is the most expensive (<b>PKR {p_df.iloc[0][price_col]:,.0f}</b>), while <b>{p_df.iloc[-1][selected_cat]}</b> is the cheapest (<b>PKR {p_df.iloc[-1][price_col]:,.0f}</b>).
+                    </div>
+                    """,
                     unsafe_allow_html=True,
                 )
 
@@ -1048,20 +1297,24 @@ with tab1:
                     orientation="h",
                     color=selected_cat,
                     text=rating_col,
-                    title=f"2. Customer Satisfaction & Quality Ranking ({rating_col})",
+                    title=f"2. Customer Satisfaction Score ({rating_col} out of 5)",
                     color_discrete_sequence=palette,
                 )
-                fig2.update_traces(
-                    texttemplate="★ %{text:,.2f}",
-                    textposition="outside",
-                    cliponaxis=False,
-                )
-                fig2.update_xaxes(range=[0, max_r * 1.18])
+                fig2.update_traces(texttemplate="★ %{text:,.2f}", textposition="outside", cliponaxis=False)
+                fig2.update_xaxes(range=[0, max_r * 1.2], title="Customer Rating (Higher = Better)")
+                fig2.update_yaxes(title="")
                 fig2.update_layout(showlegend=False)
                 st.plotly_chart(style_chart(fig2), use_container_width=True)
                 top_r = r_df.iloc[-1]
+                low_r = r_df.iloc[0]
                 st.markdown(
-                    f"<div class='chart-note'><b>Quality Takeaway:</b> <b>{top_r[selected_cat]}</b> leads in customer satisfaction with a score of <b>{top_r[rating_col]:,.2f}</b>.</div>",
+                    f"""
+                    <div class="chart-explain-box">
+                        <div class="chart-explain-title">📖 How to Read This Chart</div>
+                        Longer bars mean happier customers and stronger product quality.<br>
+                        <b>Key Finding:</b> <b>{top_r[selected_cat]}</b> ranks #1 in customer trust (<b>{top_r[rating_col]:,.2f}/5.0</b>), whereas <b>{low_r[selected_cat]}</b> has the lowest rating (<b>{low_r[rating_col]:,.2f}/5.0</b>).
+                    </div>
+                    """,
                     unsafe_allow_html=True,
                 )
 
@@ -1076,26 +1329,26 @@ with tab1:
                     names=selected_cat,
                     values=share_col,
                     hole=0.55,
-                    title=f"3. Market Share Breakdown (% of {share_col})",
+                    title=f"3. Total Market Share Distribution (%)",
                     color_discrete_sequence=palette,
                 )
                 fig3.update_traces(
                     textposition="inside",
                     textinfo="percent+label",
                     pull=[0.06 if i == 0 else 0 for i in range(len(s_df))],
-                    hovertemplate="<b>%{label}</b><br>Value: %{value:,.0f}<br>Market Share: %{percent}<extra></extra>",
+                    hovertemplate="<b>%{label}</b><br>Value: %{value:,.0f}<br>Share: %{percent}<extra></extra>",
                 )
-                fig3.add_annotation(
-                    text=f"<b>Total</b><br>{tot_s:,.0f}",
-                    x=0.5,
-                    y=0.5,
-                    font_size=14,
-                    showarrow=False,
-                )
+                fig3.add_annotation(text=f"<b>Market</b><br>100%", x=0.5, y=0.5, font_size=14, showarrow=False)
                 st.plotly_chart(style_chart(fig3), use_container_width=True)
                 pct_s = (s_df.iloc[0][share_col] / tot_s * 100) if tot_s else 0
                 st.markdown(
-                    f"<div class='chart-note'><b>Market Share Takeaway:</b> <b>{s_df.iloc[0][selected_cat]}</b> captures the largest slice of the market at <b>{pct_s:.1f}%</b>.</div>",
+                    f"""
+                    <div class="chart-explain-box">
+                        <div class="chart-explain-title">📖 How to Read This Chart</div>
+                        Shows what percentage of total market demand each competitor controls.<br>
+                        <b>Key Finding:</b> <b>{s_df.iloc[0][selected_cat]}</b> is the market leader with <b>{pct_s:.1f}%</b> share, followed by <b>{s_df.iloc[1][selected_cat] if len(s_df)>1 else s_df.iloc[0][selected_cat]}</b>.
+                    </div>
+                    """,
                     unsafe_allow_html=True,
                 )
 
@@ -1103,31 +1356,28 @@ with tab1:
             target_vol = volume_col if volume_col else (price_col or num_cols[0])
             v_df = summary_df.sort_values(target_vol, ascending=False).copy()
             max_v = v_df[target_vol].max()
-            fig4 = go.Figure()
-            fig4.add_trace(
-                go.Scatter(
-                    x=v_df[selected_cat],
-                    y=v_df[target_vol],
-                    mode="lines+markers+text",
-                    text=v_df[target_vol].apply(lambda x: f"{x:,.0f}"),
-                    textposition="top center",
-                    fill="tozeroy",
-                    fillcolor="rgba(15, 118, 110, 0.14)",
-                    line=dict(color="#0F766E", width=3.5),
-                    marker=dict(size=12, color="#1D4ED8", line=dict(width=2, color="#FFFFFF")),
-                    name=target_vol,
-                )
+            fig4 = px.bar(
+                v_df,
+                x=selected_cat,
+                y=target_vol,
+                color=selected_cat,
+                text=target_vol,
+                title=f"4. Total Unit Sales / Demand Volume ({target_vol})",
+                color_discrete_sequence=palette,
             )
-            fig4.update_yaxes(range=[0, max_v * 1.22])
-            fig4.update_layout(
-                title=f"4. Demand & Sales Volume Curve ({target_vol})",
-                xaxis_title=selected_cat,
-                yaxis_title=target_vol,
-                showlegend=False,
-            )
+            fig4.update_traces(texttemplate="%{text:,.0f} units", textposition="outside", cliponaxis=False)
+            fig4.update_yaxes(range=[0, max_v * 1.2], title="Units Sold")
+            fig4.update_xaxes(title="Competitor / Brand")
+            fig4.update_layout(showlegend=False)
             st.plotly_chart(style_chart(fig4), use_container_width=True)
             st.markdown(
-                f"<div class='chart-note'><b>Demand Takeaway:</b> <b>{v_df.iloc[0][selected_cat]}</b> leads overall demand with <b>{v_df.iloc[0][target_vol]:,.0f}</b> units/volume.</div>",
+                f"""
+                <div class="chart-explain-box">
+                    <div class="chart-explain-title">📖 How to Read This Chart</div>
+                    Displays actual unit sales volume achieved by each brand.<br>
+                    <b>Key Finding:</b> <b>{v_df.iloc[0][selected_cat]}</b> sells the highest volume (<b>{v_df.iloc[0][target_vol]:,.0f} units</b>), outperforming <b>{v_df.iloc[-1][selected_cat]}</b> by <b>{(v_df.iloc[0][target_vol] - v_df.iloc[-1][target_vol]):,.0f} units</b>.
+                </div>
+                """,
                 unsafe_allow_html=True,
             )
 
@@ -1164,367 +1414,264 @@ with tab1:
         sc.insert(0, "Rank", range(1, len(sc) + 1))
         st.dataframe(sc, use_container_width=True, hide_index=True)
 
-    st.divider()
-    st.subheader("📋 Dataset Preview (Top 500 Rows)")
-    st.dataframe(df.head(500), use_container_width=True, hide_index=True)
-
+# --- TAB 2: COMPREHENSIVE, CLEARLY DEFINED SWOT + RECOMMENDATIONS ---
 with tab2:
-    st.subheader("🧠 Comprehensive Data-Driven SWOT & Strategic Roadmap")
-    if st.button("Generate Full Executive SWOT Report"):
-        swot = generate_swot(df)
-        st.info(swot["summary"])
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("### 📈 Strengths")
-            for x in swot["strengths"]:
-                st.markdown(f"- {x}")
-            st.markdown("### 💡 Opportunities")
-            for x in swot["opportunities"]:
-                st.markdown(f"- {x}")
-        with c2:
-            st.markdown("### ⚠️ Weaknesses")
-            for x in swot["weaknesses"]:
-                st.markdown(f"- {x}")
-            st.markdown("### 🛡️ Threats")
-            for x in swot["threats"]:
-                st.markdown(f"- {x}")
-        st.divider()
-        st.markdown("### 🚩 Prioritized Strategic Action Roadmap")
-        for a in swot["actions"]:
-            st.markdown(a)
+    st.subheader("🧠 Complete Data-Driven SWOT Analysis & Strategic Recommendations")
+    swot = generate_detailed_swot(df)
 
-# --- TAB 3: ECONOMETRIC & GAME-THEORY WHAT-IF SIMULATOR (2 DYNAMIC CHARTS) ---
-with tab3:
-    st.subheader("🎛️ Advanced Econometric & Game-Theory What-If Simulator")
-    st.caption(
-        "Adjust any lever below—both executive graphs and the live P&L statement update instantaneously."
+    st.markdown(
+        f"""
+        <div class="chart-explain-box">
+            <div class="chart-explain-title">📋 Executive Market Audit Summary</div>
+            {swot['overview']}
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown(
+            f"""
+            <div class="swot-card swot-card-s">
+                <div class="swot-title">📈 1. Strengths (Internal Advantages)</div>
+                <div class="swot-sub">What is working well right now based on your dataset numbers:</div>
+                {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['strengths']])}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f"""
+            <div class="swot-card swot-card-o">
+                <div class="swot-title">💡 3. Opportunities (Growth Areas)</div>
+                <div class="swot-sub">Untapped price gaps and expansion areas you can capture next:</div>
+                {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['opportunities']])}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with c2:
+        st.markdown(
+            f"""
+            <div class="swot-card swot-card-w">
+                <div class="swot-title">⚠️ 2. Weaknesses (Internal Gaps)</div>
+                <div class="swot-sub">Vulnerabilities and imbalances visible in the current market data:</div>
+                {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['weaknesses']])}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            f"""
+            <div class="swot-card swot-card-t">
+                <div class="swot-title">🛡️ 4. Threats (External Risks)</div>
+                <div class="swot-sub">Competitor actions and market pressures that could hurt profits:</div>
+                {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['threats']])}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.divider()
+    st.subheader("🎯 Actionable Strategic Recommendations (Step-by-Step Plan)")
+    for rec in swot["recommendations"]:
+        st.markdown(
+            f"""
+            <div class="chart-explain-box">
+                <div class="chart-explain-title">{rec['horizon']}</div>
+                {rec['action']}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+# --- TAB 3: SIMPLIFIED 4-CONTROL WHAT-IF & 6-MONTH FUTURE PREDICTOR ---
+with tab3:
+    st.subheader("🔮 Simple What-If Simulator & 6-Month Future Prediction")
+    st.caption("Adjust just 4 key business decisions below to immediately see current profit impact and 6-month future growth.")
 
     cat_sim = find_column(df, ["competitor", "brand", "product", "category", "name"], numeric_only=False)
     p_sim = find_column(df, ["price", "cost", "unitprice", "amount", "salesamount"], numeric_only=True)
     v_sim = find_column(df, ["monthly_sales", "sales", "quantity", "volume", "units"], numeric_only=True)
-    s_sim = find_column(df, ["market_share", "share"], numeric_only=True)
 
     empirical_e = estimate_empirical_elasticity(df, p_sim, v_sim)
-    market_avg_price = float(df[p_sim].mean()) if p_sim else 4500.0
-    total_mkt_vol = float(df[v_sim].sum()) if (v_sim and v_sim != p_sim) else 7700.0
-
-    base_p = market_avg_price
+    base_p = float(df[p_sim].mean()) if p_sim else 4500.0
     base_v = float(df[v_sim].mean()) if (v_sim and v_sim != p_sim) else 1850.0
-    base_share = 24.0
 
-    top_c1, top_c2 = st.columns([1.2, 1.8])
-    with top_c1:
+    # ONLY THE 4 MOST IMPORTANT CONTROLS
+    ctrl1, ctrl2, ctrl3, ctrl4 = st.columns(4)
+    with ctrl1:
         if cat_sim and not df[cat_sim].dropna().empty:
             b_list = df[cat_sim].dropna().astype(str).unique().tolist()
-            target_b = st.selectbox("1. Select Brand / Segment to Simulate:", options=b_list, index=0)
+            target_b = st.selectbox("1. Select Brand to Analyze:", options=b_list, index=0)
             b_df = df[df[cat_sim].astype(str) == target_b]
             if p_sim:
                 base_p = float(b_df[p_sim].mean())
             if v_sim and v_sim != p_sim:
                 base_v = float(b_df[v_sim].mean())
-            if s_sim and s_sim in b_df.columns:
-                base_share = float(b_df[s_sim].mean())
-            else:
-                base_share = round((base_v / total_mkt_vol * 100) if total_mkt_vol > 0 else 24.0, 1)
         else:
             target_b = "My_Brand"
 
-    with top_c2:
-        elasticity_mode = st.selectbox(
-            "2. Customer Price Elasticity Regime:",
-            options=[
-                f"Auto-Calibrated from Dataset (E = {empirical_e})",
-                "Highly Price-Sensitive Retail (E = -1.85)",
-                "Balanced Consumer Goods (E = -1.25)",
-                "Brand-Loyal / Essential Goods (E = -0.65)",
-            ],
-            index=0,
-        )
-        if "-1.85" in elasticity_mode:
-            elasticity = -1.85
-        elif "-1.25" in elasticity_mode:
-            elasticity = -1.25
-        elif "-0.65" in elasticity_mode:
-            elasticity = -0.65
-        else:
-            elasticity = empirical_e
+    with ctrl2:
+        p_chg = st.slider("2. Your Price Change (%)", -30, 30, 0, 1)
 
-    # ROW 1 SLIDERS
-    s1, s2, s3 = st.columns(3)
-    with s1:
-        p_chg = st.slider("Your Price Adjustment (%)", -35, 35, 0, 1)
-    with s2:
-        var_cost_pct = st.slider("Variable Unit Cost (% of Base Price)", 20, 80, 50, 2)
-    with s3:
-        promo_spend_pct = st.slider("Marketing & Promo Spend (% of Revenue)", 0, 25, 5, 1)
+    with ctrl3:
+        promo_boost = st.slider("3. Marketing & Promo Boost (%)", 0, 25, 5, 1)
 
-    # ROW 2 SLIDERS
-    s4, s5, s6 = st.columns(3)
-    with s4:
-        rival_reaction_pct = st.slider(
-            "Competitor Price Reaction (%)",
-            -25,
-            15,
-            0,
-            1,
-            help="Simulates rivals cutting or raising their prices in response to your move.",
-        )
-    with s5:
-        quality_boost_pct = st.slider(
-            "Product Quality / Loyalty Upgrade (%)",
-            0,
-            25,
-            0,
-            1,
-            help="Higher quality reduces price sensitivity and lifts organic demand.",
-        )
-    with s6:
-        fixed_cost = st.number_input("Monthly Fixed Overhead (PKR)", min_value=0, value=450000, step=50000)
+    with ctrl4:
+        rival_chg = st.slider("4. Competitor Price Move (%)", -20, 15, 0, 1)
 
-    # --- ECONOMETRIC & CROSS-ELASTICITY ENGINE ---
-    new_p = float(base_p * (1.0 + p_chg / 100.0))
-    rival_factor = 1.0 + (rival_reaction_pct / 100.0)
-    effective_price_ratio = (new_p / base_p) / (rival_factor ** 0.55) if base_p > 0 else 1.0
+    # Clear, realistic economic calculation
+    unit_cost = base_p * 0.50
+    fixed_overhead = 450000.0
 
-    effective_elasticity = min(-0.2, elasticity * (1.0 - quality_boost_pct * 0.012))
-    price_demand_factor = effective_price_ratio ** effective_elasticity
+    new_p = base_p * (1.0 + p_chg / 100.0)
+    rival_factor = 1.0 + (rival_chg / 100.0)
+    eff_price_ratio = (new_p / base_p) / (rival_factor ** 0.5) if base_p > 0 else 1.0
+    mkt_lift = (1.0 + 0.08 * np.sqrt(float(promo_boost))) / (1.0 + 0.08 * np.sqrt(5.0))
+    new_v = base_v * (eff_price_ratio ** empirical_e) * mkt_lift
 
-    base_mkt_lift = 1.0 + 0.09 * np.sqrt(5.0)
-    new_mkt_lift = 1.0 + 0.09 * np.sqrt(float(promo_spend_pct))
-    mkt_multiplier = new_mkt_lift / base_mkt_lift
-    quality_demand_lift = 1.0 + (quality_boost_pct * 0.008)
+    old_rev = base_p * base_v
+    new_rev = new_p * new_v
 
-    new_v = float(base_v * price_demand_factor * mkt_multiplier * quality_demand_lift)
+    old_cost = (unit_cost * base_v) + (old_rev * 0.05) + fixed_overhead
+    new_cost = (unit_cost * new_v) + (new_rev * (promo_boost / 100.0)) + fixed_overhead
 
-    base_unit_cost = float(base_p * (var_cost_pct / 100.0))
-    new_unit_cost = float(base_unit_cost * (1.0 + quality_boost_pct * 0.004))
-
-    old_mkt_cost = float((base_p * base_v) * 0.05)
-    new_mkt_cost = float((new_p * new_v) * (promo_spend_pct / 100.0))
-
-    old_rev = float(base_p * base_v)
-    new_rev = float(new_p * new_v)
-
-    old_total_cost = float((base_unit_cost * base_v) + old_mkt_cost + fixed_cost)
-    new_total_cost = float((new_unit_cost * new_v) + new_mkt_cost + fixed_cost)
-
-    old_net_profit = float(old_rev - old_total_cost)
-    new_net_profit = float(new_rev - new_total_cost)
-
-    old_margin_pct = (old_net_profit / old_rev * 100) if old_rev > 0 else 0.0
-    new_margin_pct = (new_net_profit / new_rev * 100) if new_rev > 0 else 0.0
-
-    other_mkt_vol = max(1000.0, total_mkt_vol - base_v)
-    new_share_pct = float((new_v / (new_v + other_mkt_vol)) * 100.0)
-    share_delta = new_share_pct - base_share
+    old_profit = old_rev - old_cost
+    new_profit = new_rev - new_cost
 
     rev_d = ((new_rev - old_rev) / old_rev * 100) if old_rev else 0.0
-    prof_d = ((new_net_profit - old_net_profit) / abs(old_net_profit) * 100) if old_net_profit else 0.0
+    prof_d = ((new_profit - old_profit) / abs(old_profit) * 100) if old_profit else 0.0
     vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0.0
 
-    # 6 LIVE EXECUTIVE METRICS
-    m1, m2, m3, m4, m5, m6 = st.columns(6)
-    m1.metric("Simulated Price", f"PKR {new_p:,.0f}", f"{p_chg:+}%")
-    m2.metric("Projected Volume", f"{new_v:,.0f}", f"{vol_d:+.1f}%")
-    m3.metric("Projected Revenue", f"PKR {new_rev:,.0f}", f"{rev_d:+.1f}%")
-    m4.metric("True Net Profit", f"PKR {new_net_profit:,.0f}", f"{prof_d:+.1f}%")
-    m5.metric("Net Profit Margin", f"{new_margin_pct:.1f}%", f"{new_margin_pct - old_margin_pct:+.1f} pts")
-    m6.metric("Est. Market Share", f"{new_share_pct:.1f}%", f"{share_delta:+.1f}%")
+    # 6-Month Future Trajectory Calculation
+    months = ["Current", "Month 1", "Month 2", "Month 3", "Month 4", "Month 5", "Month 6"]
+    monthly_growth_rate = 0.018 + (promo_boost - 5) * 0.0025 - max(0, p_chg) * 0.0006
+    monthly_growth_rate = max(-0.02, min(0.06, monthly_growth_rate))
 
-    # --- 2 SUPER-ATTRACTIVE, LIVE SYNCHRONIZED GRAPHS ---
-    sweep_pcts = np.arange(-35, 36, 2)
-    sweep_prices = base_p * (1.0 + sweep_pcts / 100.0)
-    sweep_eff_ratios = (sweep_prices / base_p) / (rival_factor ** 0.55)
-    sweep_vols = base_v * (sweep_eff_ratios ** effective_elasticity) * mkt_multiplier * quality_demand_lift
-    sweep_revs = sweep_prices * sweep_vols
-    sweep_costs = (new_unit_cost * sweep_vols) + (sweep_revs * (promo_spend_pct / 100.0)) + fixed_cost
-    sweep_profits = sweep_revs - sweep_costs
+    fut_revs = [new_rev * ((1 + monthly_growth_rate) ** i) for i in range(7)]
+    fut_profits = [new_profit * ((1 + monthly_growth_rate * 1.15) ** i) for i in range(7)]
+    fut_vols = [new_v * ((1 + monthly_growth_rate) ** i) for i in range(7)]
 
-    opt_idx = int(np.argmax(sweep_profits))
-    opt_price = float(sweep_prices[opt_idx])
-    opt_profit = float(sweep_profits[opt_idx])
-    opt_pct = int(sweep_pcts[opt_idx])
+    # 4 FULL-WIDTH, UNTRUNCATED KPI CARDS
+    sc1, sc2, sc3, sc4 = st.columns(4)
+    sim_cards = [
+        {"label": "New Unit Price", "val": f"PKR {new_p:,.0f}", "delta": f"{p_chg:+}% vs PKR {base_p:,.0f}"},
+        {"label": "Monthly Units Sold", "val": f"{new_v:,.0f} units", "delta": f"{vol_d:+.1f}% vs {base_v:,.0f} units"},
+        {"label": "Monthly Net Profit", "val": f"PKR {new_profit:,.0f}", "delta": f"{prof_d:+.1f}% vs PKR {old_profit:,.0f}"},
+        {"label": "6-Month Projected Profit", "val": f"PKR {fut_profits[-1]:,.0f}/mo", "delta": f"Total 6-Mo Profit: PKR {sum(fut_profits[1:]):,.0f}"},
+    ]
+    for i, c in enumerate(sim_cards):
+        with [sc1, sc2, sc3, sc4][i]:
+            st.markdown(
+                f"""
+                <div class="kpi-card">
+                    <div class="kpi-label">{c['label']}</div>
+                    <div class="kpi-value">{c['val']}</div>
+                    <div class="kpi-delta">{c['delta']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # 2 CRYSTAL-CLEAR GRAPHS WITH FULL EXPLANATIONS
     g_left, g_right = st.columns(2)
 
     with g_left:
-        fig_opt = go.Figure()
-        fig_opt.add_trace(
-            go.Scatter(
-                x=sweep_prices,
-                y=sweep_revs,
-                mode="lines",
-                name="Gross Revenue",
-                line=dict(color="#0EA5E9", width=2.5, dash="dot"),
-            )
-        )
-        fig_opt.add_trace(
-            go.Scatter(
-                x=sweep_prices,
-                y=sweep_costs,
-                mode="lines",
-                name="Total Cost",
-                line=dict(color="#F59E0B", width=2.5, dash="dash"),
-            )
-        )
-        fig_opt.add_trace(
-            go.Scatter(
-                x=sweep_prices,
-                y=sweep_profits,
-                mode="lines",
-                name="True Net Profit",
-                fill="tozeroy",
-                fillcolor="rgba(15, 118, 110, 0.14)",
-                line=dict(color="#0F766E", width=4),
-            )
-        )
-        fig_opt.add_trace(
-            go.Scatter(
-                x=[new_p],
-                y=[new_net_profit],
-                mode="markers+text",
-                name="Current Slider",
-                text=[f"You: PKR {new_p:,.0f}"],
-                textposition="top center",
-                marker=dict(color="#EC4899", size=14, line=dict(width=2, color="#FFFFFF")),
-            )
-        )
-        fig_opt.add_trace(
-            go.Scatter(
-                x=[opt_price],
-                y=[opt_profit],
-                mode="markers+text",
-                name="Optimal Peak",
-                text=[f"★ Peak: PKR {opt_price:,.0f}"],
-                textposition="bottom center",
-                marker=dict(color="#10B981", size=16, symbol="star", line=dict(width=1.5, color="#FFFFFF")),
-            )
-        )
-        fig_opt.add_hline(y=0, line_dash="solid", line_color="#EF4444", line_width=1.5)
-        fig_opt.update_layout(
-            title=f"1. Live Profit Optimization & Breakeven Curve (Eff. E = {effective_elasticity:.2f})",
-            xaxis_title="Simulated Unit Price (PKR)",
-            yaxis_title="Monthly Financial Value (PKR)",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        )
-        st.plotly_chart(style_chart(fig_opt), use_container_width=True)
-
-    with g_right:
-        comp_bars = pd.DataFrame(
+        comp_df = pd.DataFrame(
             {
-                "Category": [
-                    "Gross Revenue",
-                    "Gross Revenue",
-                    "Total Operating Cost",
-                    "Total Operating Cost",
-                    "True Net Profit",
-                    "True Net Profit",
-                ],
-                "Scenario": [
-                    "Current Baseline",
-                    "Simulated Strategy",
-                    "Current Baseline",
-                    "Simulated Strategy",
-                    "Current Baseline",
-                    "Simulated Strategy",
-                ],
-                "Amount_PKR": [
-                    old_rev,
-                    new_rev,
-                    old_total_cost,
-                    new_total_cost,
-                    old_net_profit,
-                    new_net_profit,
-                ],
+                "Metric": ["Monthly Revenue", "Monthly Revenue", "Total Expenses", "Total Expenses", "Net Profit", "Net Profit"],
+                "Scenario": ["Before (Current)", "After (Your Plan)", "Before (Current)", "After (Your Plan)", "Before (Current)", "After (Your Plan)"],
+                "PKR": [old_rev, new_rev, old_cost, new_cost, old_profit, new_profit],
             }
         )
-        max_bar = max(comp_bars["Amount_PKR"].max(), 1.0)
-        fig_comp = px.bar(
-            comp_bars,
-            x="Category",
-            y="Amount_PKR",
+        max_b = max(comp_df["PKR"].max(), 1.0)
+        fig_ba = px.bar(
+            comp_df,
+            x="Metric",
+            y="PKR",
             color="Scenario",
             barmode="group",
-            text="Amount_PKR",
-            title=f"2. Baseline vs. Simulated Financial Impact ({target_b})",
-            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#0F766E"},
+            text="PKR",
+            title=f"1. Before vs. After Financial Comparison ({target_b})",
+            color_discrete_map={"Before (Current)": "#9CA3AF", "After (Your Plan)": "#059669"},
         )
-        fig_comp.update_traces(
-            texttemplate="PKR %{text:,.0f}",
-            textposition="outside",
-            cliponaxis=False,
+        fig_ba.update_traces(texttemplate="PKR %{text:,.0f}", textposition="outside", cliponaxis=False)
+        fig_ba.update_yaxes(range=[min(0, comp_df["PKR"].min() * 1.15), max_b * 1.24], title="Amount in PKR")
+        fig_ba.update_xaxes(title="")
+        fig_ba.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+        st.plotly_chart(style_chart(fig_ba), use_container_width=True)
+        st.markdown(
+            f"""
+            <div class="chart-explain-box">
+                <div class="chart-explain-title">📖 What This Graph Shows</div>
+                Compares <b>Before (Grey)</b> vs. <b>After Your Changes (Emerald Green)</b>.<br>
+                <b>Result:</b> Your monthly revenue changes from <b>PKR {old_rev:,.0f}</b> to <b>PKR {new_rev:,.0f}</b>, and monthly net profit moves from <b>PKR {old_profit:,.0f}</b> to <b>PKR {new_profit:,.0f}</b> (<b>{prof_d:+.1f}%</b>).
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        fig_comp.update_yaxes(range=[min(0, comp_bars["Amount_PKR"].min() * 1.15), max_bar * 1.22])
-        fig_comp.update_layout(
-            xaxis_title="",
-            yaxis_title="Amount (PKR)",
+
+    with g_right:
+        fig_fut = go.Figure()
+        fig_fut.add_trace(
+            go.Scatter(
+                x=months,
+                y=fut_revs,
+                mode="lines+markers+text",
+                name="Predicted Revenue",
+                text=[f"{v/1e6:.2f}M" for v in fut_revs],
+                textposition="top center",
+                line=dict(color="#D97706", width=3.5),
+                marker=dict(size=10, color="#D97706"),
+            )
+        )
+        fig_fut.add_trace(
+            go.Scatter(
+                x=months,
+                y=fut_profits,
+                mode="lines+markers+text",
+                name="Predicted Net Profit",
+                text=[f"{v/1e6:.2f}M" for v in fut_profits],
+                textposition="bottom center",
+                fill="tozeroy",
+                fillcolor="rgba(16, 185, 129, 0.16)",
+                line=dict(color="#10B981", width=3.5),
+                marker=dict(size=10, color="#059669"),
+            )
+        )
+        max_f = max(max(fut_revs), max(fut_profits), 1.0)
+        fig_fut.update_yaxes(range=[min(0, min(fut_profits) * 1.15), max_f * 1.24], title="Projected PKR")
+        fig_fut.update_xaxes(title="Future Timeline")
+        fig_fut.update_layout(
+            title=f"2. 6-Month Future Revenue & Profit Forecast ({target_b})",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         )
-        st.plotly_chart(style_chart(fig_comp), use_container_width=True)
+        st.plotly_chart(style_chart(fig_fut), use_container_width=True)
+        st.markdown(
+            f"""
+            <div class="chart-explain-box">
+                <div class="chart-explain-title">🔮 Future Prediction Explained</div>
+                Predicts how <b>{target_b}</b> will grow over the next <b>6 months</b> at an estimated <b>{monthly_growth_rate*100:+.1f}% monthly momentum</b>.<br>
+                <b>6-Month Outlook:</b> By Month 6, monthly sales reach <b>{fut_vols[-1]:,.0f} units</b>, generating <b>PKR {fut_revs[-1]:,.0f}</b> in monthly revenue and <b>PKR {fut_profits[-1]:,.0f}</b> in monthly profit.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    # LIVE P&L TABLE & AI RECOMMENDATION
-    contribution_margin = new_p - new_unit_cost - (new_p * (promo_spend_pct / 100.0))
-    breakeven_units = (fixed_cost / contribution_margin) if contribution_margin > 0 else float("inf")
-
-    comp_tbl = pd.DataFrame(
+    # EASY 6-MONTH SUMMARY TABLE
+    fut_table = pd.DataFrame(
         {
-            "Financial Metric": [
-                "Unit Selling Price (PKR)",
-                "Monthly Sales Volume (Units)",
-                "Gross Revenue (PKR)",
-                "Variable + Quality Cost (PKR)",
-                "Marketing & Promo Spend (PKR)",
-                "Monthly Fixed Overhead (PKR)",
-                "True Net Profit (PKR)",
-                "Breakeven Sales Volume (Units)",
-            ],
-            "Current Baseline": [
-                f"{base_p:,.0f}",
-                f"{base_v:,.0f}",
-                f"{old_rev:,.0f}",
-                f"{(base_unit_cost * base_v):,.0f}",
-                f"{old_mkt_cost:,.0f}",
-                f"{fixed_cost:,.0f}",
-                f"{old_net_profit:,.0f}",
-                f"{(fixed_cost / max(1.0, (base_p - base_unit_cost - base_p * 0.05))):,.0f}",
-            ],
-            "Simulated Strategy": [
-                f"{new_p:,.0f} ({p_chg:+}%)",
-                f"{new_v:,.0f} ({vol_d:+.1f}%)",
-                f"{new_rev:,.0f} ({rev_d:+.1f}%)",
-                f"{(new_unit_cost * new_v):,.0f}",
-                f"{new_mkt_cost:,.0f}",
-                f"{fixed_cost:,.0f}",
-                f"{new_net_profit:,.0f} ({prof_d:+.1f}%)",
-                f"{breakeven_units:,.0f}" if breakeven_units != float("inf") else "Unprofitable Margin",
-            ],
+            "Timeline": months,
+            "Unit Price (PKR)": [f"PKR {new_p:,.0f}"] * 7,
+            "Predicted Units Sold": [f"{v:,.0f}" for v in fut_vols],
+            "Predicted Revenue (PKR)": [f"PKR {r:,.0f}" for r in fut_revs],
+            "Predicted Net Profit (PKR)": [f"PKR {p:,.0f}" for p in fut_profits],
         }
     )
-    st.markdown("#### 📊 Live Baseline vs. Simulated P&L Breakdown")
-    st.dataframe(comp_tbl, use_container_width=True, hide_index=True)
-
-    if new_net_profit >= old_net_profit:
-        st.success(
-            f"**AI Pricing Recommendation:** Under your current cost and competitor settings, maximum monthly profit (**PKR {opt_profit:,.0f}**) is achieved at **PKR {opt_price:,.0f}** ({opt_pct:+}% vs baseline)."
-        )
-    else:
-        st.warning(
-            f"**Margin Alert:** Current settings reduce net profit by **PKR {abs(new_net_profit - old_net_profit):,.0f}**. Adjusting price toward **PKR {opt_price:,.0f}** ({opt_pct:+}%) maximizes profitability."
-        )
-
-    rep = (
-        f"ADVANCED ECONOMETRIC & GAME-THEORY SIMULATION REPORT\n"
-        f"Brand: {target_b} | Effective Elasticity: {effective_elasticity:.2f}\n\n"
-        f"Price: PKR {base_p:,.2f} -> PKR {new_p:,.2f} ({p_chg:+}%) | Rival Reaction: {rival_reaction_pct:+}%\n"
-        f"Volume: {base_v:,.0f} -> {new_v:,.0f} ({vol_d:+.1f}%) | Market Share: {base_share:.1f}% -> {new_share_pct:.1f}%\n"
-        f"Revenue: PKR {old_rev:,.2f} -> PKR {new_rev:,.2f} ({rev_d:+.1f}%)\n"
-        f"True Net Profit: PKR {old_net_profit:,.2f} -> PKR {new_net_profit:,.2f} ({prof_d:+.1f}%)\n"
-        f"Profit-Maximizing Optimal Price: PKR {opt_price:,.2f} (Max Net Profit: PKR {opt_profit:,.2f})\n"
-    )
-    st.download_button(
-        label="Download Full Simulation Brief (.txt)",
-        data=rep.encode("utf-8"),
-        file_name=f"{target_b}_advanced_simulation.txt",
-        mime="text/plain",
-    )
+    st.markdown("#### 📅 6-Month Future Projection Table")
+    st.dataframe(fut_table, use_container_width=True, hide_index=True)
