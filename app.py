@@ -1,3 +1,5 @@
+import os
+import json
 import sqlite3
 import hashlib
 import numpy as np
@@ -14,8 +16,31 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# --- 2. PERSISTENT SQLITE DATABASE ---
+# --- 2. DUAL-PERSISTENT AUTHENTICATION STORE (SQLITE + JSON BACKUP) ---
 DB_PATH = "users_auth.db"
+JSON_BACKUP_PATH = "registered_analysts.json"
+
+
+def hash_password(password: str) -> str:
+    return hashlib.sha256(password.strip().encode()).hexdigest()
+
+
+def load_json_users() -> dict:
+    if os.path.exists(JSON_BACKUP_PATH):
+        try:
+            with open(JSON_BACKUP_PATH, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+
+def save_json_users(users_dict: dict):
+    try:
+        with open(JSON_BACKUP_PATH, "w", encoding="utf-8") as f:
+            json.dump(users_dict, f, indent=2)
+    except Exception:
+        pass
 
 
 def init_db():
@@ -36,47 +61,91 @@ def init_db():
     except sqlite3.OperationalError:
         pass
 
-    demo_hash = hashlib.sha256("fyp2026".encode()).hexdigest()
-    c.execute(
-        "INSERT OR IGNORE INTO users (username, password_hash, full_name, organization) VALUES (?, ?, ?, ?)",
-        ("admin", demo_hash, "Usman Naveed", "FMS - IIUI"),
-    )
+    default_users = {
+        "admin": {
+            "password_hash": hash_password("fyp2026"),
+            "full_name": "Usman Naveed",
+            "organization": "FMS - IIUI",
+        },
+        "usman@iiui.edu.pk": {
+            "password_hash": hash_password("fyp2026"),
+            "full_name": "Usman Naveed",
+            "organization": "FMS - IIUI",
+        },
+    }
+
+    backup = load_json_users()
+    merged = {**default_users, **backup}
+    save_json_users(merged)
+
+    for uname, info in merged.items():
+        c.execute(
+            "INSERT OR IGNORE INTO users (username, password_hash, full_name, organization) VALUES (?, ?, ?, ?)",
+            (uname, info["password_hash"], info.get("full_name", uname.title()), info.get("organization", "FMS - IIUI")),
+        )
     conn.commit()
     conn.close()
 
 
-def hash_password(password: str) -> str:
-    return hashlib.sha256(password.strip().encode()).hexdigest()
-
-
-def register_user(username: str, password: str, full_name: str = "", organization: str = "") -> tuple[bool, str]:
+def register_user(
+    username: str,
+    password: str,
+    confirm_password: str,
+) -> tuple[bool, str, str]:
     uname = username.strip().lower()
-    if not uname or not password.strip():
-        return False, "Please enter both an Analyst Username and a Secure Password."
+    if not uname:
+        return False, "Please enter an Email or Username.", ""
+    if len(password.strip()) < 4:
+        return False, "Password must be at least 4 characters long.", ""
+    if password.strip() != confirm_password.strip():
+        return False, "Passwords do not match. Please re-enter carefully.", ""
+
+    display_name = uname.split("@")[0].replace(".", " ").replace("_", " ").title()
+    org = "FMS - IIUI"
+    p_hash = hash_password(password)
+
+    backup = load_json_users()
+    if uname in backup:
+        return False, "An account with this Email or Username already exists. Please switch to 'Sign in'.", ""
+
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("SELECT username FROM users WHERE username = ?", (uname,))
     if c.fetchone():
         conn.close()
-        return False, "This Analyst Username is already registered. Please use the Sign In tab."
+        return False, "An account with this Email or Username already exists. Please switch to 'Sign in'.", ""
+
     c.execute(
         "INSERT INTO users (username, password_hash, full_name, organization) VALUES (?, ?, ?, ?)",
-        (uname, hash_password(password), full_name.strip() or uname.title(), organization.strip() or "FMS - IIUI"),
+        (uname, p_hash, display_name, org),
     )
     conn.commit()
     conn.close()
-    return True, "Account saved!"
+
+    backup[uname] = {"password_hash": p_hash, "full_name": display_name, "organization": org}
+    save_json_users(backup)
+    return True, "Account created successfully!", display_name
 
 
 def verify_user(username: str, password: str) -> tuple[bool, str]:
     uname = username.strip().lower()
+    if not uname or not password.strip():
+        return False, ""
+    p_hash = hash_password(password)
+
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("SELECT password_hash, full_name FROM users WHERE username = ?", (uname,))
     row = c.fetchone()
     conn.close()
-    if row and row[0] == hash_password(password):
+
+    if row and row[0] == p_hash:
         return True, row[1] or uname.title()
+
+    backup = load_json_users()
+    if uname in backup and backup[uname]["password_hash"] == p_hash:
+        return True, backup[uname].get("full_name", uname.title())
+
     return False, ""
 
 
@@ -93,7 +162,7 @@ if "theme_mode" not in st.session_state:
     st.session_state.theme_mode = "Light"
 
 
-# --- 4. HIGH-CLARITY LIGHT/DARK THEME & 3D GLASS TOGGLE ---
+# --- 4. HIGH-CLARITY LIGHT/DARK THEME & GOOGLE-STYLE AUTH STYLING ---
 def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
@@ -122,8 +191,8 @@ def apply_safe_theme():
         text_sub = "#334155"
         border_col = "#CBD5E1"
         soft_tint = "#EEF2FF"
-        accent = "#4F46E5"
-        accent_2 = "#0EA5E9"
+        accent = "#1A73E8"
+        accent_2 = "#4F46E5"
         hero_bg = "linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)"
         glass_bg = "linear-gradient(145deg, #E2E8F0, #CBD5E1)"
         glass_border = "#FFFFFF"
@@ -135,6 +204,10 @@ def apply_safe_theme():
     st.markdown(
         f"""
         <style>
+        /* Ensure top header never clips title */
+        .block-container {{
+            padding-top: 2.2rem !important;
+        }}
         .stApp {{
             background-color: {bg_main};
             color: {text_bright};
@@ -155,6 +228,76 @@ def apply_safe_theme():
         label[data-testid="stWidgetLabel"] p, div[data-testid="stCaptionContainer"] p,
         div[data-testid="stMetricValue"], div[data-testid="stMetricLabel"] {{
             color: {text_bright} !important;
+        }}
+
+        /* Stylish Top-of-Page Brand Banner for Login Screen */
+        .brand-top-banner {{
+            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #1D4ED8 100%);
+            padding: 1.8rem 2.2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+            text-align: center;
+            margin-top: 0.6rem;
+            margin-bottom: 1.4rem;
+        }}
+        .brand-logo-badge {{
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #FFFFFF !important;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 5px 16px;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+        }}
+        .brand-main-title {{
+            background: linear-gradient(90deg, #FFFFFF 0%, #BAE6FD 50%, #C7D2FE 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.3rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }}
+        .brand-tagline {{
+            color: #E2E8F0 !important;
+            font-size: 0.98rem;
+            font-weight: 500;
+            margin: 0.55rem 0 0 0;
+        }}
+
+        /* Google-Style Clean Auth Card Header */
+        .google-card-head {{
+            text-align: center;
+            padding-bottom: 0.5rem;
+        }}
+        .google-g-mark {{
+            display: inline-block;
+            font-size: 1.55rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.2rem;
+        }}
+        .google-head-title {{
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #0F172A !important;
+            margin: 0;
+        }}
+        .google-head-sub {{
+            font-size: 0.92rem;
+            color: #475569 !important;
+            margin-top: 0.25rem;
         }}
 
         /* 3D Glassmorphism Sliding Toggle */
@@ -211,45 +354,7 @@ def apply_safe_theme():
             transition: opacity 0.3s ease;
         }}
 
-        /* Executive Login & Dashboard Hero Header */
-        .login-hero {{
-            background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #4338CA 100%);
-            padding: 2.1rem 2rem;
-            border-radius: 18px;
-            border-bottom: 5px solid #38BDF8;
-            margin-top: 1.2rem;
-            margin-bottom: 1.4rem;
-            box-shadow: 0 14px 32px rgba(49, 46, 129, 0.25);
-            text-align: center;
-        }}
-        .login-pill {{
-            display: inline-block;
-            background: rgba(56, 189, 248, 0.2);
-            border: 1px solid #38BDF8;
-            color: #E0F2FE !important;
-            font-size: 0.74rem;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            padding: 4px 14px;
-            border-radius: 999px;
-            margin-bottom: 0.65rem;
-        }}
-        .login-title {{
-            color: #FFFFFF !important;
-            font-size: 2.1rem;
-            font-weight: 900;
-            margin: 0;
-            line-height: 1.2;
-            letter-spacing: -0.01em;
-        }}
-        .login-sub {{
-            color: #CBD5E1 !important;
-            font-size: 0.96rem;
-            font-weight: 500;
-            margin: 0.5rem 0 0 0;
-        }}
-
+        /* Dashboard Hero Header */
         .hero-box {{
             background: {hero_bg};
             padding: 1.7rem 2rem;
@@ -357,16 +462,16 @@ def apply_safe_theme():
             font-weight: 600;
         }}
 
-        /* Vibrant Executive Submit Buttons */
+        /* Google-Style Blue Primary Buttons */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
-            background: linear-gradient(135deg, {accent} 0%, {accent_2} 100%) !important;
+            background: linear-gradient(135deg, #1A73E8 0%, #4F46E5 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
-            border-radius: 10px !important;
-            font-weight: 700 !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
             font-size: 0.96rem !important;
-            padding: 0.58rem 1.2rem !important;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.24) !important;
+            padding: 0.6rem 1.2rem !important;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25) !important;
         }}
         .stButton > button p, .stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
             color: #FFFFFF !important;
@@ -381,36 +486,49 @@ def apply_safe_theme():
 knob_icon = apply_safe_theme()
 
 
-# --- 5. EXECUTIVE LOGIN & ACCOUNT REGISTRATION PORTAL ---
+# --- 5. GOOGLE-STYLE SIGN IN & ONE-TIME ACCOUNT CREATION PORTAL ---
 def render_login():
-    col1, col2, col3 = st.columns([0.9, 1.5, 0.9])
-    with col2:
+    # Stylish Full-Width Top Title Banner
+    _, banner_col, _ = st.columns([0.5, 2.2, 0.5])
+    with banner_col:
         st.markdown(
             """
-            <div class="login-hero">
-                <div class="login-pill">STRATEX AI • FMS Enterprise Portal (IIUI)</div>
-                <h1 class="login-title">AI-Powered Competitor Intelligence & Market Analysis</h1>
-                <p class="login-sub">Executive Market Benchmarking, Automated SWOT Strategy & Econometric Profit Simulator</p>
+            <div class="brand-top-banner">
+                <div class="brand-logo-badge">✦ STRATEX AI • FMS ENTERPRISE SUITE</div>
+                <h1 class="brand-main-title">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
+                <p class="brand-tagline">Strategic Market Benchmarking • Automated SWOT Intelligence • Econometric Profit Simulator</p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        tab_signin, tab_register = st.tabs(["Existing Analyst Sign In", "Create New Analyst Account"])
+    # Centered Google-Style Authentication Box
+    _, auth_col, _ = st.columns([1.05, 1.3, 1.05])
+    with auth_col:
+        tab_signin, tab_register = st.tabs(["Sign in", "Create account"])
 
         with tab_signin:
-            with st.form("login_form"):
-                st.markdown("#### Welcome Back")
+            with st.form("google_signin_form"):
+                st.markdown(
+                    """
+                    <div class="google-card-head">
+                        <div class="google-g-mark">STRATEX</div>
+                        <div class="google-head-title">Sign in</div>
+                        <div class="google-head-sub">Use your STRATEX AI Analyst Account</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
                 u_in = st.text_input(
-                    "Analyst Username / ID",
-                    placeholder="e.g., admin or usman103",
+                    "Email or Username",
+                    placeholder="Enter your email or username",
                 )
                 p_in = st.text_input(
-                    "Account Password",
+                    "Password",
                     type="password",
-                    placeholder="Enter your secure password",
+                    placeholder="Enter your password",
                 )
-                if st.form_submit_button("Access Intelligence Workspace →", use_container_width=True):
+                if st.form_submit_button("Sign in →", use_container_width=True):
                     ok, dname = verify_user(u_in, p_in)
                     if ok:
                         st.session_state.authenticated = True
@@ -418,27 +536,42 @@ def render_login():
                         st.session_state.display_name = dname
                         st.rerun()
                     else:
-                        st.error("Invalid Analyst Username or Password. Please verify your credentials or create an account.")
-            st.caption("Quick Demo Credentials — Analyst Username: `admin` | Password: `fyp2026`")
+                        st.error("Couldn't find your account or wrong password. Check your details or use 'Create account' once.")
+            st.caption("Saved Demo Account — Email/Username: `admin` | Password: `fyp2026`")
 
         with tab_register:
-            with st.form("register_form"):
-                st.markdown("#### Register New Analyst Profile")
-                r_col1, r_col2 = st.columns(2)
-                with r_col1:
-                    f_name = st.text_input("Full Name", placeholder="e.g., Usman Naveed")
-                with r_col2:
-                    org_name = st.text_input("Department / Organization", placeholder="e.g., BSBA - FMS, IIUI")
+            with st.form("google_register_form"):
+                st.markdown(
+                    """
+                    <div class="google-card-head">
+                        <div class="google-g-mark">STRATEX</div>
+                        <div class="google-head-title">Create your STRATEX Account</div>
+                        <div class="google-head-sub">Register once — sign in anytime with your email &amp; password</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                new_u = st.text_input(
+                    "Email or Username",
+                    placeholder="e.g., usman@iiui.edu.pk or usman103",
+                )
+                new_p = st.text_input(
+                    "Create Password",
+                    type="password",
+                    placeholder="Create your password",
+                )
+                conf_p = st.text_input(
+                    "Confirm Password",
+                    type="password",
+                    placeholder="Confirm your password",
+                )
 
-                new_u = st.text_input("Choose Analyst Username", placeholder="e.g., usman_fms")
-                new_p = st.text_input("Create Secure Password", type="password", placeholder="Minimum 6 characters")
-
-                if st.form_submit_button("Register & Launch Workspace →", use_container_width=True):
-                    ok, msg = register_user(new_u, new_p, f_name, org_name)
+                if st.form_submit_button("Create Account & Sign in →", use_container_width=True):
+                    ok, msg, dname = register_user(new_u, new_p, conf_p)
                     if ok:
                         st.session_state.authenticated = True
                         st.session_state.current_user = new_u.strip().lower()
-                        st.session_state.display_name = f_name.strip() or new_u.strip().title()
+                        st.session_state.display_name = dname
                         st.rerun()
                     else:
                         st.warning(msg)
@@ -669,8 +802,8 @@ def estimate_empirical_elasticity(df: pd.DataFrame, p_col: str, v_col: str) -> f
 # --- 7. SIDEBAR ---
 with st.sidebar:
     st.markdown(f"### 👤 {st.session_state.display_name}")
-    st.caption(f"Analyst ID: `@{st.session_state.current_user}`")
-    if st.button("Sign Out", use_container_width=True):
+    st.caption(f"Signed in as: `{st.session_state.current_user}`")
+    if st.button("Sign out", use_container_width=True):
         st.session_state.authenticated = False
         st.session_state.current_user = ""
         st.session_state.display_name = ""
@@ -742,8 +875,8 @@ st.markdown(
     f"""
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
-        <h1 class="hero-heading">AI-Powered Competitor Intelligence & Market Analysis</h1>
-        <p class="hero-sub">Crystal-Clear Visual Benchmarking, Competitor Duel, Data-Driven SWOT & Econometric Profit Simulator</p>
+        <h1 class="hero-heading">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
+        <p class="hero-sub">Crystal-Clear Visual Benchmarking, Competitor Duel, Data-Driven SWOT &amp; Econometric Profit Simulator</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -812,7 +945,7 @@ with tab1:
             else None
         )
 
-    palette = ["#4F46E5", "#0EA5E9", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#14B8A6"]
+    palette = ["#1A73E8", "#0EA5E9", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#14B8A6"]
 
     if selected_cat and num_cols:
         agg_spec = {}
@@ -932,8 +1065,8 @@ with tab1:
                     text=v_df[target_vol].apply(lambda x: f"{x:,.0f}"),
                     textposition="top center",
                     fill="tozeroy",
-                    fillcolor="rgba(79, 70, 229, 0.14)",
-                    line=dict(color="#4F46E5", width=3.5),
+                    fillcolor="rgba(26, 115, 232, 0.14)",
+                    line=dict(color="#1A73E8", width=3.5),
                     marker=dict(size=12, color="#0EA5E9", line=dict(width=2, color="#FFFFFF")),
                     name=target_vol,
                 )
@@ -1195,8 +1328,8 @@ with tab3:
                 mode="lines",
                 name="True Net Profit",
                 fill="tozeroy",
-                fillcolor="rgba(79, 70, 229, 0.14)",
-                line=dict(color="#4F46E5", width=4),
+                fillcolor="rgba(26, 115, 232, 0.14)",
+                line=dict(color="#1A73E8", width=4),
             )
         )
         fig_opt.add_trace(
@@ -1268,7 +1401,7 @@ with tab3:
             barmode="group",
             text="Amount_PKR",
             title=f"2. Baseline vs. Simulated Financial Impact ({target_b})",
-            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#4F46E5"},
+            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#1A73E8"},
         )
         fig_comp.update_traces(
             texttemplate="PKR %{text:,.0f}",
