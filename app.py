@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 # --- 1. PAGE CONFIGURATION ---
 st.set_page_config(
@@ -191,9 +192,9 @@ def apply_safe_theme():
         text_sub = "#334155"
         border_col = "#CBD5E1"
         soft_tint = "#EEF2FF"
-        accent = "#1A73E8"
-        accent_2 = "#4F46E5"
-        hero_bg = "linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)"
+        accent = "#0F766E"
+        accent_2 = "#1D4ED8"
+        hero_bg = "linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%)"
         glass_bg = "linear-gradient(145deg, #E2E8F0, #CBD5E1)"
         glass_border = "#FFFFFF"
         knob_pos = "translateX(0px)"
@@ -204,9 +205,9 @@ def apply_safe_theme():
     st.markdown(
         f"""
         <style>
-        /* Ensure top header never clips title */
+        /* Ensure Streamlit top bar never clips title banner */
         .block-container {{
-            padding-top: 2.2rem !important;
+            padding-top: 3.6rem !important;
         }}
         .stApp {{
             background-color: {bg_main};
@@ -230,24 +231,32 @@ def apply_safe_theme():
             color: {text_bright} !important;
         }}
 
-        /* Stylish Top-of-Page Brand Banner for Login Screen */
+        /* Stylish Emerald-Teal & Royal Indigo Top Title Banner with Hover Glow Highlight */
         .brand-top-banner {{
-            background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #1D4ED8 100%);
-            padding: 1.8rem 2.2rem;
+            background: linear-gradient(135deg, #064E3B 0%, #0F766E 48%, #1E3A8A 100%);
+            padding: 1.9rem 2.2rem;
             border-radius: 20px;
-            border: 1px solid rgba(99, 102, 241, 0.35);
-            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+            border: 2px solid rgba(52, 211, 153, 0.35);
+            box-shadow: 0 12px 30px rgba(6, 78, 59, 0.22);
             text-align: center;
-            margin-top: 0.6rem;
-            margin-bottom: 1.4rem;
+            margin-top: 0.4rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }}
+        .brand-top-banner:hover {{
+            transform: translateY(-4px) scale(1.01);
+            background: linear-gradient(135deg, #047857 0%, #0D9488 50%, #2563EB 100%);
+            border-color: #6EE7B7;
+            box-shadow: 0 20px 44px rgba(13, 148, 136, 0.42), 0 0 24px rgba(110, 231, 183, 0.35);
         }}
         .brand-logo-badge {{
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            color: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: #ECFDF5 !important;
             font-size: 0.78rem;
             font-weight: 800;
             letter-spacing: 0.12em;
@@ -255,22 +264,39 @@ def apply_safe_theme():
             padding: 5px 16px;
             border-radius: 999px;
             margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }}
+        .brand-top-banner:hover .brand-logo-badge {{
+            background: rgba(255, 255, 255, 0.24);
+            border-color: #FDE68A;
+            color: #FEF3C7 !important;
         }}
         .brand-main-title {{
-            background: linear-gradient(90deg, #FFFFFF 0%, #BAE6FD 50%, #C7D2FE 100%);
+            background: linear-gradient(90deg, #FFFFFF 0%, #A7F3D0 50%, #FDE68A 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-size: 2.3rem;
+            font-size: 2.25rem;
             font-weight: 900;
             margin: 0;
-            line-height: 1.2;
+            line-height: 1.22;
             letter-spacing: -0.02em;
+            transition: all 0.3s ease;
+        }}
+        .brand-top-banner:hover .brand-main-title {{
+            background: linear-gradient(90deg, #FEF08A 0%, #FFFFFF 50%, #6EE7B7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.01em;
         }}
         .brand-tagline {{
-            color: #E2E8F0 !important;
-            font-size: 0.98rem;
+            color: #D1FAE5 !important;
+            font-size: 0.96rem;
             font-weight: 500;
             margin: 0.55rem 0 0 0;
+            transition: color 0.3s ease;
+        }}
+        .brand-top-banner:hover .brand-tagline {{
+            color: #FFFFFF !important;
         }}
 
         /* Google-Style Clean Auth Card Header */
@@ -283,7 +309,7 @@ def apply_safe_theme():
             font-size: 1.55rem;
             font-weight: 900;
             letter-spacing: 1px;
-            background: linear-gradient(90deg, #4285F4, #EA4335, #FBBC05, #34A853);
+            background: linear-gradient(90deg, #0F766E, #2563EB, #10B981);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 0.2rem;
@@ -362,7 +388,12 @@ def apply_safe_theme():
             border: 1px solid {border_col};
             border-left: 7px solid {accent};
             margin-bottom: 1.3rem;
-            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.12);
+            transition: all 0.3s ease;
+        }}
+        .hero-box:hover {{
+            border-color: {accent};
+            box-shadow: 0 12px 28px rgba(15, 118, 110, 0.22);
         }}
         .hero-tag {{
             display: inline-block;
@@ -406,7 +437,7 @@ def apply_safe_theme():
             transform: translateY(-4px);
             border-color: {accent};
             background-color: {soft_tint};
-            box-shadow: 0 10px 24px rgba(79, 70, 229, 0.18);
+            box-shadow: 0 10px 24px rgba(15, 118, 110, 0.18);
         }}
         .kpi-label {{
             font-size: 0.78rem;
@@ -462,16 +493,16 @@ def apply_safe_theme():
             font-weight: 600;
         }}
 
-        /* Google-Style Blue Primary Buttons */
+        /* Primary Gradient Buttons */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
-            background: linear-gradient(135deg, #1A73E8 0%, #4F46E5 100%) !important;
+            background: linear-gradient(135deg, #0F766E 0%, #1D4ED8 100%) !important;
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 8px !important;
             font-weight: 600 !important;
             font-size: 0.96rem !important;
             padding: 0.6rem 1.2rem !important;
-            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25) !important;
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;
         }}
         .stButton > button p, .stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
             color: #FFFFFF !important;
@@ -488,8 +519,25 @@ knob_icon = apply_safe_theme()
 
 # --- 5. GOOGLE-STYLE SIGN IN & ONE-TIME ACCOUNT CREATION PORTAL ---
 def render_login():
-    # Stylish Full-Width Top Title Banner
-    _, banner_col, _ = st.columns([0.5, 2.2, 0.5])
+    # Suppress browser saved-address/email autofill dropdowns cleanly
+    components.html(
+        """
+        <script>
+        const disableAutofill = () => {
+            const inputs = window.parent.document.querySelectorAll('input');
+            inputs.forEach(inp => {
+                inp.setAttribute('autocomplete', 'new-password');
+            });
+        };
+        setTimeout(disableAutofill, 250);
+        setTimeout(disableAutofill, 900);
+        </script>
+        """,
+        height=0,
+    )
+
+    # Stylish Full-Width Top Title Banner with Hover Highlight
+    _, banner_col, _ = st.columns([0.45, 2.3, 0.45])
     with banner_col:
         st.markdown(
             """
@@ -537,7 +585,6 @@ def render_login():
                         st.rerun()
                     else:
                         st.error("Couldn't find your account or wrong password. Check your details or use 'Create account' once.")
-            st.caption("Saved Demo Account — Email/Username: `admin` | Password: `fyp2026`")
 
         with tab_register:
             with st.form("google_register_form"):
@@ -553,7 +600,7 @@ def render_login():
                 )
                 new_u = st.text_input(
                     "Email or Username",
-                    placeholder="e.g., usman@iiui.edu.pk or usman103",
+                    placeholder="Enter your email or username",
                 )
                 new_p = st.text_input(
                     "Create Password",
@@ -945,7 +992,7 @@ with tab1:
             else None
         )
 
-    palette = ["#1A73E8", "#0EA5E9", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#14B8A6"]
+    palette = ["#0F766E", "#1D4ED8", "#10B981", "#F59E0B", "#EC4899", "#8B5CF6", "#14B8A6"]
 
     if selected_cat and num_cols:
         agg_spec = {}
@@ -1065,9 +1112,9 @@ with tab1:
                     text=v_df[target_vol].apply(lambda x: f"{x:,.0f}"),
                     textposition="top center",
                     fill="tozeroy",
-                    fillcolor="rgba(26, 115, 232, 0.14)",
-                    line=dict(color="#1A73E8", width=3.5),
-                    marker=dict(size=12, color="#0EA5E9", line=dict(width=2, color="#FFFFFF")),
+                    fillcolor="rgba(15, 118, 110, 0.14)",
+                    line=dict(color="#0F766E", width=3.5),
+                    marker=dict(size=12, color="#1D4ED8", line=dict(width=2, color="#FFFFFF")),
                     name=target_vol,
                 )
             )
@@ -1328,8 +1375,8 @@ with tab3:
                 mode="lines",
                 name="True Net Profit",
                 fill="tozeroy",
-                fillcolor="rgba(26, 115, 232, 0.14)",
-                line=dict(color="#1A73E8", width=4),
+                fillcolor="rgba(15, 118, 110, 0.14)",
+                line=dict(color="#0F766E", width=4),
             )
         )
         fig_opt.add_trace(
@@ -1401,7 +1448,7 @@ with tab3:
             barmode="group",
             text="Amount_PKR",
             title=f"2. Baseline vs. Simulated Financial Impact ({target_b})",
-            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#1A73E8"},
+            color_discrete_map={"Current Baseline": "#94A3B8", "Simulated Strategy": "#0F766E"},
         )
         fig_comp.update_traces(
             texttemplate="PKR %{text:,.0f}",
