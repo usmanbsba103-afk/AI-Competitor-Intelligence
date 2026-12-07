@@ -168,7 +168,6 @@ def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
     if is_dark:
-        # Warm Charcoal + Emerald + Amber Gold (No harsh black or blue!)
         bg_main = "#13191D"
         bg_card = "#1B242A"
         bg_sidebar = "#171F24"
@@ -177,8 +176,8 @@ def apply_safe_theme():
         text_sub = "#CBD5E1"
         border_col = "#31414B"
         soft_tint = "#1E2D2B"
-        accent = "#10B981"       # Vibrant Emerald
-        accent_2 = "#F59E0B"     # Warm Amber Gold
+        accent = "#10B981"
+        accent_2 = "#F59E0B"
         hero_bg = "linear-gradient(135deg, #13382E 0%, #1F2933 55%, #3B2814 100%)"
         glass_bg = "linear-gradient(145deg, #232E35, #171F24)"
         glass_border = "rgba(16, 185, 129, 0.45)"
@@ -189,7 +188,6 @@ def apply_safe_theme():
         sb_card_bg = "linear-gradient(145deg, #1E282F, #171F24)"
         sb_hover_bg = "linear-gradient(145deg, #163A32, #232E35)"
     else:
-        # Crisp Warm Ivory + Forest Emerald + Amber Gold
         bg_main = "#F6F8F7"
         bg_card = "#FFFFFF"
         bg_sidebar = "#EEF3F1"
@@ -198,8 +196,8 @@ def apply_safe_theme():
         text_sub = "#374151"
         border_col = "#CBD5D1"
         soft_tint = "#ECFDF5"
-        accent = "#059669"       # Rich Forest Emerald
-        accent_2 = "#D97706"     # Warm Amber Gold
+        accent = "#059669"
+        accent_2 = "#D97706"
         hero_bg = "linear-gradient(135deg, #ECFDF5 0%, #FEF3C7 100%)"
         glass_bg = "linear-gradient(145deg, #E2E8E5, #CBD5D1)"
         glass_border = "#FFFFFF"
@@ -238,7 +236,6 @@ def apply_safe_theme():
             color: {text_bright} !important;
         }}
 
-        /* Fix Selectboxes, Inputs & Tabs in Both Light & Dark Modes */
         div[data-baseweb="select"] > div,
         div[data-baseweb="input"] > div {{
             background-color: {input_bg} !important;
@@ -350,8 +347,6 @@ def apply_safe_theme():
             color: {text_sub} !important;
             margin-top: 3px;
         }}
-
-        /* Fix File Uploader visibility in Dark & Light Mode */
         section[data-testid="stSidebar"] div[data-testid="stFileUploader"] {{
             background: {bg_card} !important;
             border: 1.5px dashed {accent} !important;
@@ -404,7 +399,7 @@ def apply_safe_theme():
             box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35) !important;
         }}
 
-        /* Top Login Title Banner (Emerald + Amber Gold) */
+        /* Top Login Title Banner */
         .brand-top-banner {{
             background: linear-gradient(135deg, #064E3B 0%, #047857 52%, #B45309 100%);
             padding: 1.9rem 2.2rem;
@@ -574,7 +569,7 @@ def apply_safe_theme():
             margin: 0.4rem 0 0 0;
         }}
 
-        /* Interactive KPI & Simulator Cards (Zero Truncation) */
+        /* Interactive KPI Cards */
         .kpi-card {{
             background: {bg_card};
             border: 1.5px solid {border_col};
@@ -600,16 +595,9 @@ def apply_safe_theme():
             margin-bottom: 0.35rem;
         }}
         .kpi-value {{
-            font-size: 1.52rem;
+            font-size: 1.48rem;
             font-weight: 900;
             color: {text_bright} !important;
-            word-break: break-word;
-        }}
-        .kpi-delta {{
-            font-size: 0.82rem;
-            font-weight: 800;
-            color: {accent} !important;
-            margin-top: 0.3rem;
         }}
         .kpi-hint {{
             font-size: 0.76rem;
@@ -640,18 +628,79 @@ def apply_safe_theme():
             display: none;
         }}
 
+        /* Self-Explanatory Simulator 4-Card System */
+        .sim-explain-card {{
+            background: {bg_card};
+            border: 1.5px solid {border_col};
+            border-top: 5px solid {accent};
+            border-radius: 15px;
+            padding: 1.1rem 1.15rem;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            transition: all 0.28s ease;
+            height: 100%;
+            min-height: 205px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }}
+        .sim-explain-card:hover {{
+            transform: translateY(-4px);
+            border-color: {accent_2};
+            background: {soft_tint};
+            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.22);
+        }}
+        .sim-step-badge {{
+            display: inline-block;
+            background: {soft_tint};
+            border: 1px solid {accent};
+            color: {accent} !important;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 0.45rem;
+            width: fit-content;
+        }}
+        .sim-card-title {{
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: {text_bright} !important;
+            margin-bottom: 0.25rem;
+        }}
+        .sim-card-val {{
+            font-size: 1.38rem;
+            font-weight: 900;
+            color: {accent} !important;
+            margin: 0.2rem 0;
+            line-height: 1.2;
+        }}
+        .sim-card-change {{
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: {accent_2} !important;
+            margin-bottom: 0.45rem;
+        }}
+        .sim-card-meaning {{
+            font-size: 0.78rem;
+            color: {text_sub} !important;
+            border-top: 1px dashed {border_col};
+            padding-top: 0.45rem;
+            line-height: 1.4;
+        }}
+
         /* Easy-to-Read Chart Explanation Box */
         .chart-explain-box {{
             background-color: {bg_card};
             border: 1px solid {border_col};
             border-left: 5px solid {accent};
-            padding: 0.85rem 1.05rem;
+            padding: 0.9rem 1.1rem;
             border-radius: 10px;
             font-size: 0.88rem;
             color: {text_bright} !important;
-            margin-top: -0.25rem;
+            margin-top: -0.2rem;
             margin-bottom: 1.4rem;
-            line-height: 1.5;
+            line-height: 1.55;
         }}
         .chart-explain-title {{
             color: {accent} !important;
@@ -659,7 +708,7 @@ def apply_safe_theme():
             font-size: 0.82rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }}
 
         /* SWOT Cards */
@@ -694,7 +743,7 @@ def apply_safe_theme():
             line-height: 1.48;
         }}
 
-        /* Primary Gradient Buttons (Emerald -> Amber Gold) */
+        /* Primary Gradient Buttons */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
             background: linear-gradient(135deg, #059669 0%, #D97706 100%) !important;
             color: #FFFFFF !important;
@@ -743,7 +792,7 @@ def render_login():
             <div class="brand-top-banner">
                 <div class="brand-logo-badge">✦ STRATEX AI • FMS ENTERPRISE SUITE</div>
                 <h1 class="brand-main-title">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
-                <p class="brand-tagline">Strategic Market Benchmarking • Automated SWOT Intelligence • 6-Month Future Profit Forecaster</p>
+                <p class="brand-tagline">Strategic Market Benchmarking • Automated SWOT Intelligence • 12-Month AI Future Profit Forecaster</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -860,7 +909,7 @@ def style_chart(fig):
         xaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         yaxis=dict(gridcolor=grid, tickfont=dict(color=fg), title_font=dict(color=fg)),
         legend=dict(font=dict(color=fg)),
-        margin=dict(t=65, b=35, l=35, r=35),
+        margin=dict(t=80, b=35, l=35, r=35),
     )
     return fig
 
@@ -976,7 +1025,6 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
         lo_p = grp.loc[grp[p_col].idxmin()]
         spread = float(hi_p[p_col] - lo_p[p_col])
 
-        # Volume / Share Leader
         lead_metric = s_col if s_col else (v_col if v_col else p_col)
         grp_lead = grp.sort_values(lead_metric, ascending=False)
         leader = grp_lead.iloc[0]
@@ -985,7 +1033,6 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
         leader_pct = (float(leader[lead_metric]) / tot_lead * 100) if tot_lead else 0
         top2_pct = (float(grp_lead.head(2)[lead_metric].sum()) / tot_lead * 100) if tot_lead else 0
 
-        # Rating Leader
         if r_col and r_col in grp.columns:
             best_r = grp.loc[grp[r_col].idxmax()]
             worst_r = grp.loc[grp[r_col].idxmin()]
@@ -1026,7 +1073,7 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
             "recommendations": [
                 {
                     "horizon": "Immediate (Days 1–30) • Pricing & Margin Optimization",
-                    "action": f"Align core product pricing near the value corridor (<b>PKR {sweet_spot:,.0f} – PKR {avg_price:,.0f}</b>) instead of competing in a destructive price war with <b>{lo_p[cat_col]}</b> (PKR {lo_p[p_col]:,.0f}). Test the exact profit impact in the <b>What-If & Future Predictor</b> tab.",
+                    "action": f"Align core product pricing near the value corridor (<b>PKR {sweet_spot:,.0f} – PKR {avg_price:,.0f}</b>) instead of competing in a destructive price war with <b>{lo_p[cat_col]}</b> (PKR {lo_p[p_col]:,.0f}). Test the exact profit impact in the <b>What-If & 12-Month Future Predictor</b> tab.",
                 },
                 {
                     "horizon": "Short-Term (Days 31–60) • Quality & Customer Retention",
@@ -1034,7 +1081,7 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
                 },
                 {
                     "horizon": "Medium-Term (Days 61–90) • Market Share Expansion",
-                    "action": f"Target <b>{laggard[cat_col]}</b>'s under-served customer base with targeted digital promotions (5%–10% promo budget) to capture an extra <b>3%–5% market share</b> over the next 6 months.",
+                    "action": f"Target <b>{laggard[cat_col]}</b>'s under-served customer base with targeted digital promotions (5%–10% promo budget) to capture an extra <b>3%–5% market share</b> over the next 12 months.",
                 },
             ],
         }
@@ -1168,7 +1215,7 @@ st.markdown(
     <div class="hero-box">
         <div class="hero-tag">STRATEX AI • {profile_name}</div>
         <h1 class="hero-heading">AI-Powered Competitor Intelligence &amp; Market Analysis</h1>
-        <p class="hero-sub">Self-Explanatory Visual Charts, Detailed SWOT &amp; Strategy Roadmap, and 6-Month Future Profit Predictor</p>
+        <p class="hero-sub">Self-Explanatory Visual Charts, Detailed SWOT &amp; Strategy Roadmap, and 12-Month AI Future Profit Forecaster</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -1198,7 +1245,7 @@ tab1, tab2, tab3 = st.tabs(
     [
         "📊 Self-Explanatory Visual Analytics",
         "🧠 Detailed SWOT & Recommendations",
-        "🔮 What-If & 6-Month Future Predictor",
+        "🔮 What-If & 12-Month AI Future Predictor",
     ]
 )
 
@@ -1237,7 +1284,6 @@ with tab1:
             else None
         )
 
-    # Attractive Emerald, Amber Gold, Coral, Teal, Violet palette
     palette = ["#059669", "#D97706", "#E11D48", "#0D9488", "#8B5CF6", "#EA580C", "#10B981"]
 
     if selected_cat and num_cols:
@@ -1247,7 +1293,6 @@ with tab1:
 
         summary_df = df.groupby(selected_cat, as_index=False).agg(agg_spec).head(12)
 
-        # ROW 1: Graph 1 + Graph 2
         g1, g2 = st.columns(2)
         with g1:
             if price_col:
@@ -1318,7 +1363,6 @@ with tab1:
                     unsafe_allow_html=True,
                 )
 
-        # ROW 2: Graph 3 + Graph 4
         g3, g4 = st.columns(2)
         with g3:
             if share_col:
@@ -1329,7 +1373,7 @@ with tab1:
                     names=selected_cat,
                     values=share_col,
                     hole=0.55,
-                    title=f"3. Total Market Share Distribution (%)",
+                    title="3. Total Market Share Distribution (%)",
                     color_discrete_sequence=palette,
                 )
                 fig3.update_traces(
@@ -1338,7 +1382,7 @@ with tab1:
                     pull=[0.06 if i == 0 else 0 for i in range(len(s_df))],
                     hovertemplate="<b>%{label}</b><br>Value: %{value:,.0f}<br>Share: %{percent}<extra></extra>",
                 )
-                fig3.add_annotation(text=f"<b>Market</b><br>100%", x=0.5, y=0.5, font_size=14, showarrow=False)
+                fig3.add_annotation(text="<b>Market</b><br>100%", x=0.5, y=0.5, font_size=14, showarrow=False)
                 st.plotly_chart(style_chart(fig3), use_container_width=True)
                 pct_s = (s_df.iloc[0][share_col] / tot_s * 100) if tot_s else 0
                 st.markdown(
@@ -1381,7 +1425,6 @@ with tab1:
                 unsafe_allow_html=True,
             )
 
-        # HEAD-TO-HEAD COMPETITOR DUEL
         st.divider()
         st.subheader("⚔️ Head-to-Head Competitor Comparison")
         entities = summary_df[selected_cat].astype(str).tolist()
@@ -1487,10 +1530,10 @@ with tab2:
             unsafe_allow_html=True,
         )
 
-# --- TAB 3: SIMPLIFIED 4-CONTROL WHAT-IF & 6-MONTH FUTURE PREDICTOR ---
+# --- TAB 3: CRYSTAL-CLEAR 4-CARD WHAT-IF & 12-MONTH AI FUTURE PREDICTOR ---
 with tab3:
-    st.subheader("🔮 Simple What-If Simulator & 6-Month Future Prediction")
-    st.caption("Adjust just 4 key business decisions below to immediately see current profit impact and 6-month future growth.")
+    st.subheader("🔮 What-If Decision Simulator & 12-Month AI Future Prediction")
+    st.caption("Adjust the 4 controls below. Each of the 4 result cards explains in plain language what the number means for your business.")
 
     cat_sim = find_column(df, ["competitor", "brand", "product", "category", "name"], numeric_only=False)
     p_sim = find_column(df, ["price", "cost", "unitprice", "amount", "salesamount"], numeric_only=True)
@@ -1500,7 +1543,7 @@ with tab3:
     base_p = float(df[p_sim].mean()) if p_sim else 4500.0
     base_v = float(df[v_sim].mean()) if (v_sim and v_sim != p_sim) else 1850.0
 
-    # ONLY THE 4 MOST IMPORTANT CONTROLS
+    # 4 SIMPLE BUSINESS CONTROLS
     ctrl1, ctrl2, ctrl3, ctrl4 = st.columns(4)
     with ctrl1:
         if cat_sim and not df[cat_sim].dropna().empty:
@@ -1523,14 +1566,14 @@ with tab3:
     with ctrl4:
         rival_chg = st.slider("4. Competitor Price Move (%)", -20, 15, 0, 1)
 
-    # Clear, realistic economic calculation
+    # Econometric & Future Compounding Engine
     unit_cost = base_p * 0.50
     fixed_overhead = 450000.0
 
     new_p = base_p * (1.0 + p_chg / 100.0)
     rival_factor = 1.0 + (rival_chg / 100.0)
     eff_price_ratio = (new_p / base_p) / (rival_factor ** 0.5) if base_p > 0 else 1.0
-    mkt_lift = (1.0 + 0.08 * np.sqrt(float(promo_boost))) / (1.0 + 0.08 * np.sqrt(5.0))
+    mkt_lift = (1.0 + 0.085 * np.sqrt(float(promo_boost))) / (1.0 + 0.085 * np.sqrt(5.0))
     new_v = base_v * (eff_price_ratio ** empirical_e) * mkt_lift
 
     old_rev = base_p * base_v
@@ -1546,31 +1589,65 @@ with tab3:
     prof_d = ((new_profit - old_profit) / abs(old_profit) * 100) if old_profit else 0.0
     vol_d = ((new_v - base_v) / base_v * 100) if base_v else 0.0
 
-    # 6-Month Future Trajectory Calculation
-    months = ["Current", "Month 1", "Month 2", "Month 3", "Month 4", "Month 5", "Month 6"]
-    monthly_growth_rate = 0.018 + (promo_boost - 5) * 0.0025 - max(0, p_chg) * 0.0006
-    monthly_growth_rate = max(-0.02, min(0.06, monthly_growth_rate))
+    # Advanced 12-Month (1-Year) Future Forecast (Expected, Bullish & Status-Quo)
+    months_12 = ["Now", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12"]
+    monthly_growth = 0.016 + (promo_boost - 5) * 0.0022 - max(0, p_chg) * 0.0005
+    monthly_growth = max(-0.015, min(0.055, monthly_growth))
 
-    fut_revs = [new_rev * ((1 + monthly_growth_rate) ** i) for i in range(7)]
-    fut_profits = [new_profit * ((1 + monthly_growth_rate * 1.15) ** i) for i in range(7)]
-    fut_vols = [new_v * ((1 + monthly_growth_rate) ** i) for i in range(7)]
+    expected_profit_12m = [new_profit * ((1 + monthly_growth * 1.1) ** i) for i in range(13)]
+    bullish_profit_12m = [new_profit * ((1 + (monthly_growth + 0.012) * 1.15) ** i) for i in range(13)]
+    baseline_profit_12m = [old_profit * ((1 + 0.005) ** i) for i in range(13)]
+    expected_rev_12m = [new_rev * ((1 + monthly_growth) ** i) for i in range(13)]
+    expected_vol_12m = [new_v * ((1 + monthly_growth) ** i) for i in range(13)]
 
-    # 4 FULL-WIDTH, UNTRUNCATED KPI CARDS
-    sc1, sc2, sc3, sc4 = st.columns(4)
-    sim_cards = [
-        {"label": "New Unit Price", "val": f"PKR {new_p:,.0f}", "delta": f"{p_chg:+}% vs PKR {base_p:,.0f}"},
-        {"label": "Monthly Units Sold", "val": f"{new_v:,.0f} units", "delta": f"{vol_d:+.1f}% vs {base_v:,.0f} units"},
-        {"label": "Monthly Net Profit", "val": f"PKR {new_profit:,.0f}", "delta": f"{prof_d:+.1f}% vs PKR {old_profit:,.0f}"},
-        {"label": "6-Month Projected Profit", "val": f"PKR {fut_profits[-1]:,.0f}/mo", "delta": f"Total 6-Mo Profit: PKR {sum(fut_profits[1:]):,.0f}"},
+    total_12m_profit = sum(expected_profit_12m[1:])
+    month12_profit = expected_profit_12m[-1]
+
+    # --- 4 CRYSTAL-CLEAR, SELF-EXPLANATORY RESULT CARDS ---
+    c1, c2, c3, c4 = st.columns(4)
+    cards_4 = [
+        {
+            "badge": "1 • Pricing Decision",
+            "title": "New Selling Price (Per Unit)",
+            "value": f"PKR {new_p:,.0f}",
+            "change": f"{p_chg:+}% vs old price (PKR {base_p:,.0f})",
+            "meaning": f"<b>What this means:</b> Each customer will pay <b>PKR {new_p:,.0f}</b> per item under your selected {p_chg:+}% price adjustment.",
+        },
+        {
+            "badge": "2 • Customer Demand",
+            "title": "Expected Monthly Sales",
+            "value": f"{new_v:,.0f} Units / mo",
+            "change": f"{vol_d:+.1f}% vs old sales ({base_v:,.0f} units)",
+            "meaning": f"<b>What this means:</b> Based on your price and {promo_boost}% marketing boost, <b>{new_v:,.0f} customers</b> will buy every month.",
+        },
+        {
+            "badge": "3 • Immediate Bottom Line",
+            "title": "Current Monthly Net Profit",
+            "value": f"PKR {new_profit:,.0f}",
+            "change": f"{prof_d:+.1f}% vs old profit (PKR {old_profit:,.0f})",
+            "meaning": "<b>What this means:</b> Your true monthly take-home profit after deducting product costs, marketing spend, and fixed overhead.",
+        },
+        {
+            "badge": "4 • 1-Year AI Prediction",
+            "title": "Month-12 Future Profit",
+            "value": f"PKR {month12_profit:,.0f} / mo",
+            "change": f"12-Mo Total Profit: PKR {total_12m_profit:,.0f}",
+            "meaning": f"<b>What this means:</b> At <b>{monthly_growth*100:+.1f}%/mo</b> growth momentum, your monthly profit reaches <b>PKR {month12_profit:,.0f}</b> by Month 12.",
+        },
     ]
-    for i, c in enumerate(sim_cards):
-        with [sc1, sc2, sc3, sc4][i]:
+
+    for idx, item in enumerate(cards_4):
+        with [c1, c2, c3, c4][idx]:
             st.markdown(
                 f"""
-                <div class="kpi-card">
-                    <div class="kpi-label">{c['label']}</div>
-                    <div class="kpi-value">{c['val']}</div>
-                    <div class="kpi-delta">{c['delta']}</div>
+                <div class="sim-explain-card">
+                    <div>
+                        <div class="sim-step-badge">{item['badge']}</div>
+                        <div class="sim-card-title">{item['title']}</div>
+                        <div class="sim-card-val">{item['value']}</div>
+                        <div class="sim-card-change">{item['change']}</div>
+                    </div>
+                    <div class="sim-card-meaning">{item['meaning']}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -1578,7 +1655,7 @@ with tab3:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # 2 CRYSTAL-CLEAR GRAPHS WITH FULL EXPLANATIONS
+    # --- 2 CLEAN, ZERO-OVERLAP GRAPHS WITH FULL EXPLANATIONS ---
     g_left, g_right = st.columns(2)
 
     with g_left:
@@ -1597,20 +1674,20 @@ with tab3:
             color="Scenario",
             barmode="group",
             text="PKR",
-            title=f"1. Before vs. After Financial Comparison ({target_b})",
+            title=f"1. Before vs. After Financial Impact ({target_b})",
             color_discrete_map={"Before (Current)": "#9CA3AF", "After (Your Plan)": "#059669"},
         )
         fig_ba.update_traces(texttemplate="PKR %{text:,.0f}", textposition="outside", cliponaxis=False)
-        fig_ba.update_yaxes(range=[min(0, comp_df["PKR"].min() * 1.15), max_b * 1.24], title="Amount in PKR")
+        fig_ba.update_yaxes(range=[min(0, comp_df["PKR"].min() * 1.15), max_b * 1.25], title="Amount in PKR")
         fig_ba.update_xaxes(title="")
-        fig_ba.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+        fig_ba.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
         st.plotly_chart(style_chart(fig_ba), use_container_width=True)
         st.markdown(
             f"""
             <div class="chart-explain-box">
-                <div class="chart-explain-title">📖 What This Graph Shows</div>
-                Compares <b>Before (Grey)</b> vs. <b>After Your Changes (Emerald Green)</b>.<br>
-                <b>Result:</b> Your monthly revenue changes from <b>PKR {old_rev:,.0f}</b> to <b>PKR {new_rev:,.0f}</b>, and monthly net profit moves from <b>PKR {old_profit:,.0f}</b> to <b>PKR {new_profit:,.0f}</b> (<b>{prof_d:+.1f}%</b>).
+                <div class="chart-explain-title">📖 What Graph 1 Explains</div>
+                Compares <b>Before (Grey)</b> vs. <b>After Your Plan (Emerald Green)</b>.<br>
+                <b>Summary:</b> Monthly revenue moves from <b>PKR {old_rev:,.0f}</b> to <b>PKR {new_rev:,.0f}</b>, while monthly net profit changes from <b>PKR {old_profit:,.0f}</b> to <b>PKR {new_profit:,.0f}</b> (<b>{prof_d:+.1f}%</b>).
             </div>
             """,
             unsafe_allow_html=True,
@@ -1620,58 +1697,72 @@ with tab3:
         fig_fut = go.Figure()
         fig_fut.add_trace(
             go.Scatter(
-                x=months,
-                y=fut_revs,
-                mode="lines+markers+text",
-                name="Predicted Revenue",
-                text=[f"{v/1e6:.2f}M" for v in fut_revs],
-                textposition="top center",
-                line=dict(color="#D97706", width=3.5),
-                marker=dict(size=10, color="#D97706"),
+                x=months_12,
+                y=bullish_profit_12m,
+                mode="lines",
+                name="Best-Case Growth",
+                line=dict(color="#D97706", width=2.5, dash="dash"),
             )
         )
         fig_fut.add_trace(
             go.Scatter(
-                x=months,
-                y=fut_profits,
-                mode="lines+markers+text",
-                name="Predicted Net Profit",
-                text=[f"{v/1e6:.2f}M" for v in fut_profits],
-                textposition="bottom center",
+                x=months_12,
+                y=expected_profit_12m,
+                mode="lines+markers",
+                name="Your Plan (Expected)",
                 fill="tozeroy",
                 fillcolor="rgba(16, 185, 129, 0.16)",
-                line=dict(color="#10B981", width=3.5),
-                marker=dict(size=10, color="#059669"),
+                line=dict(color="#059669", width=3.8),
+                marker=dict(size=8, color="#059669"),
             )
         )
-        max_f = max(max(fut_revs), max(fut_profits), 1.0)
-        fig_fut.update_yaxes(range=[min(0, min(fut_profits) * 1.15), max_f * 1.24], title="Projected PKR")
-        fig_fut.update_xaxes(title="Future Timeline")
+        fig_fut.add_trace(
+            go.Scatter(
+                x=months_12,
+                y=baseline_profit_12m,
+                mode="lines",
+                name="No-Change Baseline",
+                line=dict(color="#9CA3AF", width=2.2, dash="dot"),
+            )
+        )
+        max_f = max(max(bullish_profit_12m), max(baseline_profit_12m), 1.0)
+        fig_fut.update_yaxes(range=[min(0, min(expected_profit_12m) * 1.15), max_f * 1.25], title="Monthly Net Profit (PKR)")
+        fig_fut.update_xaxes(title="12-Month Future Timeline (Month 1 to Month 12)")
         fig_fut.update_layout(
-            title=f"2. 6-Month Future Revenue & Profit Forecast ({target_b})",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            title=f"2. 12-Month Future Profit Trajectory ({target_b})",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         )
         st.plotly_chart(style_chart(fig_fut), use_container_width=True)
         st.markdown(
             f"""
             <div class="chart-explain-box">
-                <div class="chart-explain-title">🔮 Future Prediction Explained</div>
-                Predicts how <b>{target_b}</b> will grow over the next <b>6 months</b> at an estimated <b>{monthly_growth_rate*100:+.1f}% monthly momentum</b>.<br>
-                <b>6-Month Outlook:</b> By Month 6, monthly sales reach <b>{fut_vols[-1]:,.0f} units</b>, generating <b>PKR {fut_revs[-1]:,.0f}</b> in monthly revenue and <b>PKR {fut_profits[-1]:,.0f}</b> in monthly profit.
+                <div class="chart-explain-title">🔮 What Graph 2 Explains (1-Year Future Outlook)</div>
+                Projects your monthly net profit over the next <b>12 months</b> across 3 scenarios:<br>
+                • <b>Green Line (Your Plan):</b> Grows from <b>PKR {new_profit:,.0f}/mo</b> today to <b>PKR {month12_profit:,.0f}/mo</b> in Month 12 (Total 1-Year Profit: <b>PKR {total_12m_profit:,.0f}</b>).<br>
+                • <b>Gold Dashed Line (Best-Case):</b> Reaches <b>PKR {bullish_profit_12m[-1]:,.0f}/mo</b> if market demand accelerates.<br>
+                • <b>Grey Dotted Line (No Change):</b> Stays flat around <b>PKR {baseline_profit_12m[-1]:,.0f}/mo</b> if no action is taken.
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # EASY 6-MONTH SUMMARY TABLE
+    # CLEAR 12-MONTH MILESTONE TABLE
+    milestone_idx = [0, 1, 3, 6, 9, 12]
     fut_table = pd.DataFrame(
         {
-            "Timeline": months,
-            "Unit Price (PKR)": [f"PKR {new_p:,.0f}"] * 7,
-            "Predicted Units Sold": [f"{v:,.0f}" for v in fut_vols],
-            "Predicted Revenue (PKR)": [f"PKR {r:,.0f}" for r in fut_revs],
-            "Predicted Net Profit (PKR)": [f"PKR {p:,.0f}" for p in fut_profits],
+            "Future Milestone": [
+                "Current Month (Start)",
+                "Month 1 (Immediate Impact)",
+                "Month 3 (Quarter 1)",
+                "Month 6 (Half-Year)",
+                "Month 9 (Quarter 3)",
+                "Month 12 (1-Year Target)",
+            ],
+            "Selling Price": [f"PKR {new_p:,.0f}"] * 6,
+            "Predicted Monthly Sales": [f"{expected_vol_12m[i]:,.0f} units" for i in milestone_idx],
+            "Predicted Monthly Revenue": [f"PKR {expected_rev_12m[i]:,.0f}" for i in milestone_idx],
+            "Predicted Monthly Profit": [f"PKR {expected_profit_12m[i]:,.0f}" for i in milestone_idx],
         }
     )
-    st.markdown("#### 📅 6-Month Future Projection Table")
+    st.markdown("#### 📅 12-Month Future Growth Milestones (Easy Summary)")
     st.dataframe(fut_table, use_container_width=True, hide_index=True)
