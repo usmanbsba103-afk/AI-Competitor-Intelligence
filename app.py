@@ -168,7 +168,6 @@ def apply_safe_theme():
     is_dark = st.session_state.authenticated and (st.session_state.theme_mode == "Dark")
 
     if is_dark:
-        # Luxury Velvet Obsidian + Royal Violet + Rose-Gold + Teal
         bg_main = "#110F1A"
         bg_card = "#1A1728"
         bg_sidebar = "#151221"
@@ -177,9 +176,9 @@ def apply_safe_theme():
         text_sub = "#CFCBE0"
         border_col = "#342E4F"
         soft_tint = "#241E3D"
-        accent = "#8B5CF6"       # Luminous Royal Violet
-        accent_2 = "#F43F5E"     # Champagne Rose-Coral
-        accent_3 = "#14B8A6"     # Silk Teal
+        accent = "#8B5CF6"
+        accent_2 = "#F43F5E"
+        accent_3 = "#14B8A6"
         hero_bg = "linear-gradient(135deg, #241744 0%, #1B182E 52%, #3B1733 100%)"
         glass_bg = "linear-gradient(145deg, #26213D, #171426)"
         glass_border = "rgba(139, 92, 246, 0.55)"
@@ -190,7 +189,6 @@ def apply_safe_theme():
         sb_card_bg = "linear-gradient(145deg, #1E1A2E, #161324)"
         sb_hover_bg = "linear-gradient(145deg, #2B214A, #211B36)"
     else:
-        # Soft Aesthetic Pearl-Lavender + Royal Plum + Rose-Gold + Teal
         bg_main = "#F6F4FA"
         bg_card = "#FFFFFF"
         bg_sidebar = "#EFEBF7"
@@ -199,9 +197,9 @@ def apply_safe_theme():
         text_sub = "#433D5C"
         border_col = "#DDD6FE"
         soft_tint = "#F3E8FF"
-        accent = "#6D28D9"       # Rich Royal Plum
-        accent_2 = "#DB2777"     # Aesthetic Rose-Magenta
-        accent_3 = "#0D9488"     # Luxe Teal
+        accent = "#6D28D9"
+        accent_2 = "#DB2777"
+        accent_3 = "#0D9488"
         hero_bg = "linear-gradient(135deg, #F3E8FF 0%, #FCE7F3 52%, #CCFBF1 100%)"
         glass_bg = "linear-gradient(145deg, #E9E2F5, #D8CEEB)"
         glass_border = "#FFFFFF"
@@ -628,7 +626,7 @@ def apply_safe_theme():
             line-height: 1.42;
         }}
 
-        /* Empty Workspace Onboarding Card (Before Excel Upload) */
+        /* Empty Workspace Onboarding Card */
         .upload-prompt-box {{
             background: {bg_card};
             border: 2px dashed {accent};
@@ -787,7 +785,29 @@ def apply_safe_theme():
             line-height: 1.48;
         }}
 
-        /* Primary Gradient Buttons (Royal Plum -> Rose-Gold) */
+        /* Individual Competitor Deep-Dive Banner */
+        .comp-swot-header {{
+            background: {hero_bg};
+            border: 1.5px solid {border_col};
+            border-left: 6px solid {accent_2};
+            border-radius: 14px;
+            padding: 1rem 1.3rem;
+            margin: 0.6rem 0 1rem 0;
+        }}
+        .comp-swot-name {{
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: {text_bright} !important;
+            margin: 0;
+        }}
+        .comp-swot-stats {{
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: {accent} !important;
+            margin-top: 0.25rem;
+        }}
+
+        /* Primary Gradient Buttons */
         .stButton > button, .stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
             background: linear-gradient(135deg, #6D28D9 0%, #DB2777 100%) !important;
             color: #FFFFFF !important;
@@ -1113,7 +1133,7 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
         spread = float(hi_p[p_col] - lo_p[p_col])
 
         lead_metric = s_col if s_col else (v_col if v_col else p_col)
-        grp_lead = grp.sort_values(lead_metric, ascending=False)
+        grp_lead = grp.sort_values(lead_metric, ascending=False).reset_index(drop=True)
         leader = grp_lead.iloc[0]
         laggard = grp_lead.iloc[-1]
         tot_lead = float(grp[lead_metric].sum())
@@ -1127,10 +1147,115 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
             r_strength = f"<b>Highest Customer Satisfaction ({best_r[cat_col]}):</b> Achieves a top rating of <b>{best_r[r_col]:.2f}/5.0</b> (above the sector average of {avg_r:.2f}/5.0), proving strong brand trust and repeat customer loyalty."
             r_weakness = f"<b>Quality Perception Gap ({worst_r[cat_col]}):</b> Holds the lowest satisfaction score at <b>{worst_r[r_col]:.2f}/5.0</b>, signaling product or service experience issues that limit customer retention."
         else:
+            avg_r = None
             r_strength = f"<b>Consistent Data Coverage:</b> All <b>{len(grp)}</b> market segments have complete pricing records for accurate side-by-side comparison."
             r_weakness = "<b>Missing Customer Rating Metric:</b> Adding customer review scores will strengthen brand-equity diagnostics."
 
         sweet_spot = round((avg_price + float(lo_p[p_col])) / 2, 0)
+
+        # --- INDIVIDUAL COMPETITOR-BY-COMPETITOR SWOT PROFILES ---
+        individual_swots = {}
+        matrix_rows = []
+        tot_vol = float(grp[v_col].sum()) if (v_col and v_col in grp.columns) else tot_lead
+
+        for idx, row in grp_lead.iterrows():
+            cname = str(row[cat_col])
+            c_price = float(row[p_col])
+            p_diff_pct = ((c_price - avg_price) / avg_price * 100) if avg_price else 0.0
+            c_lead_val = float(row[lead_metric])
+            c_share_pct = (c_lead_val / tot_lead * 100) if tot_lead else 0.0
+            rank_num = idx + 1
+
+            c_rating = float(row[r_col]) if (r_col and r_col in grp.columns) else None
+            c_vol = float(row[v_col]) if (v_col and v_col in grp.columns) else None
+
+            c_strengths = []
+            c_weaknesses = []
+            c_opps = []
+            c_threats = []
+
+            # Strengths logic
+            if rank_num == 1:
+                c_strengths.append(f"<b>#1 Market Leader:</b> Holds the highest position with <b>{c_share_pct:.1f}%</b> market share ({c_lead_val:,.0f} in {lead_metric}).")
+            elif rank_num <= 3:
+                c_strengths.append(f"<b>Top-3 Market Contender (Rank #{rank_num}):</b> Commands a strong <b>{c_share_pct:.1f}%</b> share of total sector volume.")
+            else:
+                c_strengths.append(f"<b>Focused Niche Presence:</b> Maintains an active foothold with <b>{c_share_pct:.1f}%</b> share across <b>{int((df[cat_col].astype(str) == cname).sum())}</b> catalog records.")
+
+            if c_rating is not None:
+                if avg_r is not None and c_rating >= avg_r:
+                    c_strengths.append(f"<b>Above-Average Customer Trust:</b> Rated <b>{c_rating:.2f}/5.0</b> (higher than sector average of {avg_r:.2f}/5.0), supporting repeat purchases.")
+                else:
+                    c_weaknesses.append(f"<b>Below-Average Customer Rating:</b> Scores <b>{c_rating:.2f}/5.0</b> vs. market average <b>{avg_r:.2f}/5.0</b>, risking customer churn.")
+
+            if c_price < avg_price:
+                c_strengths.append(f"<b>Competitive Price Advantage:</b> Priced at <b>PKR {c_price:,.0f}</b> (<b>{abs(p_diff_pct):.1f}% cheaper</b> than market average PKR {avg_price:,.0f}).")
+            else:
+                c_strengths.append(f"<b>Strong Brand Pricing Power:</b> Commands a premium average price of <b>PKR {c_price:,.0f}</b> (<b>+{p_diff_pct:.1f}%</b> above market average).")
+
+            # Weaknesses logic
+            if c_price > avg_price * 1.15:
+                c_weaknesses.append(f"<b>High Price Barrier:</b> Average price (<b>PKR {c_price:,.0f}</b>) is significantly above market average, restricting mass-market adoption.")
+            elif c_price < avg_price * 0.85:
+                c_weaknesses.append(f"<b>Thin Unit Margin Risk:</b> Low price point (<b>PKR {c_price:,.0f}</b>) leaves limited profit buffer if supply costs rise.")
+            else:
+                c_weaknesses.append(f"<b>Mid-Tier Differentiation Challenge:</b> Priced near market average (<b>PKR {c_price:,.0f}</b>), making it harder to stand out without strong promotions.")
+
+            if rank_num > 2:
+                gap_to_leader = float(leader[lead_metric]) - c_lead_val
+                c_weaknesses.append(f"<b>Scale Deficit vs. Leader:</b> Trails #1 player <b>{leader[cat_col]}</b> by <b>{gap_to_leader:,.0f}</b> in {lead_metric}.")
+
+            # Opportunities logic
+            if c_price > avg_price:
+                c_opps.append(f"<b>Launch a Mid-Tier Entry Line:</b> Introducing a variant near <b>PKR {avg_price:,.0f}</b> can capture budget-conscious buyers without hurting flagship prestige.")
+            else:
+                c_opps.append(f"<b>Gradual Value Upsell (+5% to +8%):</b> Strong affordability allows introducing bundled warranty/VIP perks to lift average revenue per unit.")
+
+            c_opps.append(f"<b>Target Under-Served Segments:</b> Expanding promotional reach can lift {cname}'s share from <b>{c_share_pct:.1f}%</b> toward <b>{min(45.0, c_share_pct + 4.5):.1f}%</b>.")
+
+            # Threats logic
+            if str(lo_p[cat_col]) != cname:
+                c_threats.append(f"<b>Price Undercutting by {lo_p[cat_col]}:</b> Budget rival <b>{lo_p[cat_col]}</b> (PKR {lo_p[p_col]:,.0f}) threatens price-sensitive customers.")
+            else:
+                c_threats.append(f"<b>Margin Erosion & Quality Perception:</b> Competing solely as the lowest-price player (PKR {c_price:,.0f}) risks brand dilution.")
+
+            if str(leader[cat_col]) != cname:
+                c_threats.append(f"<b>Dominance of {leader[cat_col]}:</b> Market leader <b>{leader[cat_col]}</b> ({leader_pct:.1f}% share) can use aggressive discounts to block expansion.")
+            else:
+                c_threats.append("<b>Challenger Encroachment:</b> Mid-priced competitors offering high satisfaction scores can chip away at #1 share.")
+
+            # Specific Counter-Strategy Recommendation
+            if rank_num == 1:
+                counter_rec = f"<b>Defend #1 Leadership:</b> Protect {cname}'s {c_share_pct:.1f}% share by bundling loyalty rewards and matching mid-tier promotions rather than cutting flagship prices."
+            elif c_price > avg_price:
+                counter_rec = f"<b>How to Beat {cname}:</b> Undercut {cname}'s premium price (PKR {c_price:,.0f}) by 10%–15% while highlighting equal or better customer satisfaction ratings."
+            else:
+                counter_rec = f"<b>How to Beat {cname}:</b> Out-position {cname} on superior product quality, warranty, and reliability rather than fighting a low-margin price war at PKR {c_price:,.0f}."
+
+            stat_line = f"Rank #{rank_num} of {len(grp_lead)} • Avg Price: PKR {c_price:,.0f} ({p_diff_pct:+.1f}% vs Market) • Share: {c_share_pct:.1f}%"
+            if c_rating is not None:
+                stat_line += f" • Rating: {c_rating:.2f}/5.0"
+
+            individual_swots[cname] = {
+                "stats": stat_line,
+                "strengths": c_strengths,
+                "weaknesses": c_weaknesses,
+                "opportunities": c_opps,
+                "threats": c_threats,
+                "recommendation": counter_rec,
+            }
+
+            matrix_rows.append(
+                {
+                    "Rank": rank_num,
+                    "Competitor": cname,
+                    "Avg Price (PKR)": f"PKR {c_price:,.0f}",
+                    "Rating": f"{c_rating:.2f}/5.0" if c_rating is not None else "N/A",
+                    "Share (%)": f"{c_share_pct:.1f}%",
+                    "Core Strength": c_strengths[0].replace("<b>", "").replace("</b>", ""),
+                    "Key Vulnerability": c_weaknesses[0].replace("<b>", "").replace("</b>", ""),
+                }
+            )
 
         return {
             "overview": (
@@ -1171,6 +1296,8 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
                     "action": f"Target <b>{laggard[cat_col]}</b>'s under-served customer base with targeted digital promotions (5%–10% promo budget) to capture an extra <b>3%–5% market share</b> over the next 12 months.",
                 },
             ],
+            "individual_swots": individual_swots,
+            "matrix_df": pd.DataFrame(matrix_rows),
         }
 
     return {
@@ -1180,6 +1307,8 @@ def generate_detailed_swot(df: pd.DataFrame) -> dict:
         "opportunities": ["Upload numeric sales/price columns."],
         "threats": ["Limited quantitative tracking."],
         "recommendations": [{"horizon": "Step 1", "action": "Upload a CSV or Excel file with numeric columns."}],
+        "individual_swots": {},
+        "matrix_df": pd.DataFrame(),
     }
 
 
@@ -1564,7 +1693,7 @@ with tab1:
         sc.insert(0, "Rank", range(1, len(sc) + 1))
         st.dataframe(sc, use_container_width=True, hide_index=True)
 
-# --- TAB 2: COMPREHENSIVE, CLEARLY DEFINED SWOT + RECOMMENDATIONS ---
+# --- TAB 2: OVERALL MARKET SWOT + INDIVIDUAL COMPETITOR-BY-COMPETITOR SWOT ---
 with tab2:
     st.subheader("🧠 Complete Data-Driven SWOT Analysis & Strategic Recommendations")
     swot = generate_detailed_swot(df)
@@ -1579,13 +1708,15 @@ with tab2:
         unsafe_allow_html=True,
     )
 
+    # PART A: OVERALL MARKET SWOT
+    st.markdown("### 🌐 Part 1: Overall Industry & Market SWOT")
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
             f"""
             <div class="swot-card swot-card-s">
-                <div class="swot-title">📈 1. Strengths (Internal Advantages)</div>
-                <div class="swot-sub">What is working well right now based on your dataset numbers:</div>
+                <div class="swot-title">📈 1. Market Strengths (Internal Advantages)</div>
+                <div class="swot-sub">What is working well across the industry right now:</div>
                 {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['strengths']])}
             </div>
             """,
@@ -1594,7 +1725,7 @@ with tab2:
         st.markdown(
             f"""
             <div class="swot-card swot-card-o">
-                <div class="swot-title">💡 3. Opportunities (Growth Areas)</div>
+                <div class="swot-title">💡 3. Market Opportunities (Growth Areas)</div>
                 <div class="swot-sub">Untapped price gaps and expansion areas you can capture next:</div>
                 {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['opportunities']])}
             </div>
@@ -1606,8 +1737,8 @@ with tab2:
         st.markdown(
             f"""
             <div class="swot-card swot-card-w">
-                <div class="swot-title">⚠️ 2. Weaknesses (Internal Gaps)</div>
-                <div class="swot-sub">Vulnerabilities and imbalances visible in the current market data:</div>
+                <div class="swot-title">⚠️ 2. Market Weaknesses (Structural Gaps)</div>
+                <div class="swot-sub">Vulnerabilities and imbalances visible in the current dataset:</div>
                 {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['weaknesses']])}
             </div>
             """,
@@ -1616,7 +1747,7 @@ with tab2:
         st.markdown(
             f"""
             <div class="swot-card swot-card-t">
-                <div class="swot-title">🛡️ 4. Threats (External Risks)</div>
+                <div class="swot-title">🛡️ 4. Market Threats (External Risks)</div>
                 <div class="swot-sub">Competitor actions and market pressures that could hurt profits:</div>
                 {''.join([f'<div class="swot-item">• {item}</div>' for item in swot['threats']])}
             </div>
@@ -1624,8 +1755,75 @@ with tab2:
             unsafe_allow_html=True,
         )
 
+    # PART B: INDIVIDUAL COMPETITOR-BY-COMPETITOR SWOT ANALYSIS
+    indiv = swot.get("individual_swots", {})
+    if indiv:
+        st.divider()
+        st.markdown("### 🔍 Part 2: Individual Competitor-by-Competitor SWOT Deep Dive")
+        st.caption("Select any competitor below to inspect their specific Strengths, Weaknesses, Opportunities, Threats, and Counter-Strategy.")
+
+        comp_names = list(indiv.keys())
+        view_options = ["Show All Competitors (Complete Breakdown)"] + comp_names
+        chosen_view = st.selectbox("Select Competitor for Individual SWOT Analysis:", options=view_options, index=0)
+
+        targets_to_render = comp_names if chosen_view.startswith("Show All") else [chosen_view]
+
+        for cname in targets_to_render:
+            cdata = indiv[cname]
+            st.markdown(
+                f"""
+                <div class="comp-swot-header">
+                    <div class="comp-swot-name">🏢 Competitor Profile: {cname}</div>
+                    <div class="comp-swot-stats">{cdata['stats']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            ic1, ic2 = st.columns(2)
+            with ic1:
+                st.markdown(
+                    f"""
+                    <div class="swot-card swot-card-s">
+                        <div class="swot-title">📈 Strengths ({cname})</div>
+                        {''.join([f'<div class="swot-item">• {x}</div>' for x in cdata['strengths']])}
+                    </div>
+                    <div class="swot-card swot-card-o">
+                        <div class="swot-title">💡 Opportunities ({cname})</div>
+                        {''.join([f'<div class="swot-item">• {x}</div>' for x in cdata['opportunities']])}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with ic2:
+                st.markdown(
+                    f"""
+                    <div class="swot-card swot-card-w">
+                        <div class="swot-title">⚠️ Weaknesses ({cname})</div>
+                        {''.join([f'<div class="swot-item">• {x}</div>' for x in cdata['weaknesses']])}
+                    </div>
+                    <div class="swot-card swot-card-t">
+                        <div class="swot-title">🛡️ Threats ({cname})</div>
+                        {''.join([f'<div class="swot-item">• {x}</div>' for x in cdata['threats']])}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            st.markdown(
+                f"""
+                <div class="chart-explain-box">
+                    <div class="chart-explain-title">🎯 Strategic Action Against {cname}</div>
+                    {cdata['recommendation']}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        if not swot["matrix_df"].empty:
+            st.markdown("#### 📊 All-Competitors Summary Matrix")
+            st.dataframe(swot["matrix_df"], use_container_width=True, hide_index=True)
+
     st.divider()
-    st.subheader("🎯 Actionable Strategic Recommendations (Step-by-Step Plan)")
+    st.subheader("🎯 Actionable Strategic Recommendations (Step-by-Step Roadmap)")
     for rec in swot["recommendations"]:
         st.markdown(
             f"""
